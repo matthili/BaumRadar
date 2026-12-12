@@ -8,6 +8,15 @@ graphhopper:
   # Autobahnen — die überspringen wir beim Import (kleiner, schneller).
   import.osm.ignored_highways: motorway
 
+  # GraphHopper 11 sortiert den Graph nach dem Import (schnellere Abfragen). Der
+  # Schritt stürzt ab, wenn in der OSM-Datei Knoten fehlen, auf die Wege verweisen
+  # ("Index -1 out of bounds" in sortEdges, GraphHopper-Issue #3409, behoben erst
+  # für 12.0). Unsere Insel hat solche Lücken: `osmium extract -s simple` liefert an
+  # den Rändern der Stadt-Ausschnitte unvollständige Wege. Ohne Sortierung verhält
+  # sich der Graph wie unter GraphHopper 10. Wieder einschalten, sobald die Insel
+  # mit vollständigen Wegen gebaut wird ODER GraphHopper 12 da ist.
+  graph.sort: false
+
   graph.encoded_values: foot_access, foot_average_speed, foot_priority, bike_access, bike_average_speed, bike_priority, road_class, road_environment, surface, max_speed
 
   profiles:

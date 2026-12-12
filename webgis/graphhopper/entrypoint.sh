@@ -34,6 +34,29 @@ if [ -d "$CACHE" ] && [ "$(cat "$STAMP" 2>/dev/null || true)" != "${GH_VERSION:-
 fi
 printf '%s' "${GH_VERSION:-unbekannt}" > "$STAMP"
 
+# Absturz-Bremse: `restart: unless-stopped` würde einen abstürzenden Graph-Bau
+# ENDLOS wiederholen (so geschehen beim Wechsel auf 11.1: 42 Runden Import, bis
+# jemand hinsah). Nach 3 Fehlstarts in Folge ehrlich stehen bleiben. Der Schlüssel
+# aus Version, Java-Optionen, Konfiguration, diesem Skript und dem Stand der
+# Insel sorgt dafür, dass jede Änderung daran als neuer Anlauf zählt. Gelöscht
+# wird der Zähler vom Wächter unten, sobald der Dienst antwortet.
+ATTEMPTS_F=/data/graphhopper_attempts
+KEY="${GH_VERSION:-unbekannt}|${JAVA_OPTS:-}|$(cat config.yml "$0" | md5sum | cut -c1-12)|$(stat -c %Y "$PBF")"
+ATTEMPTS=0
+if [ -f "$ATTEMPTS_F" ]; then
+  PREV="$(cat "$ATTEMPTS_F")"   # Format: <anzahl>|<schlüssel>
+  if [ "${PREV#*|}" = "$KEY" ]; then ATTEMPTS="${PREV%%|*}"; fi
+  case "$ATTEMPTS" in ''|*[!0-9]*) ATTEMPTS=0 ;; esac
+fi
+if [ "$ATTEMPTS" -ge 3 ]; then
+  status "Fehler" "Routing-Dienst ${ATTEMPTS}x beim Start abgestürzt - Ursache in: docker logs baumradar-graphhopper"
+  echo "FEHLER: bereits ${ATTEMPTS}x beim Start abgestürzt — halte an, statt endlos neu zu versuchen."
+  echo "Abhilfe: Ursache beheben (Update, Konfiguration, GH_JAVA_OPTS) — jede Änderung setzt den Zähler zurück."
+  sleep infinity
+fi
+printf '%s|%s' "$((ATTEMPTS + 1))" "$KEY" > "$ATTEMPTS_F"
+( while sleep 5; do curl -sf -o /dev/null http://127.0.0.1:8989/info && { rm -f "$ATTEMPTS_F"; break; }; done ) &
+
 if [ -d "$CACHE" ]; then
   status "startet Routing-Dienst"
 else
