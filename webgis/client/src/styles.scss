@@ -172,6 +172,23 @@ body {
   }
 }
 
+/* MapLibre-Popup: Die Bibliothek legt um den Inhalt eine weiße Karte mit
+   15px/10px Innenabstand und eine weiße Spitze. Unser Inhalt ist bereits ein
+   fertiges Glas-Panel — die Hülle wird unsichtbar, die Spitze entfällt. Ohne
+   Spitze sitzt das Panel 14px über dem Klickpunkt, wie im OpenLayers-Motor. */
+.maplibregl-popup.br-popup {
+  .maplibregl-popup-content {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .maplibregl-popup-tip {
+    display: none;
+  }
+}
+
 .ol-zoom button {
   width: 42px;
   height: 42px;

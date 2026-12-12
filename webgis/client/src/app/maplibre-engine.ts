@@ -369,7 +369,9 @@ export class MaplibreEngine implements MapEngine {
     }
     onFeatureInfo({ trees, zones });
     this.popup?.remove();
-    this.popup = new Popup({ closeButton: false, offset: 14, maxWidth: 'none' })
+    // className: Das Glas-Panel bringt Hintergrund, Rand und Schatten selbst mit;
+    // die weiße MapLibre-Hülle samt Spitze wird in styles.scss abgeschaltet.
+    this.popup = new Popup({ closeButton: false, offset: 14, maxWidth: 'none', className: 'br-popup' })
       .setLngLat(lngLat)
       .setDOMContent(this.popupElement!)
       .addTo(this.map);
