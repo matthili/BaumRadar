@@ -12,7 +12,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_wien.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_wien.jsonl.gz.002"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_wien.jsonl.gz.sig",
       "geocoderVersion": "76dbfd0a899df4cb",
-      "dataVersion": "bf5cf05760821d40"
+      "dataVersion": "fd59e7114df7b351"
     },
     {
       "id": "linz",
@@ -49,7 +49,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_basel.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_basel.jsonl.gz.sig",
       "geocoderVersion": "3a5aafb315d04c8e",
-      "dataVersion": "4c1563f451d5c349"
+      "dataVersion": "504cf8058a3e9052"
     },
     {
       "id": "zurich",
@@ -62,7 +62,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_zurich.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_zurich.jsonl.gz.002"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_zurich.jsonl.gz.sig",
       "geocoderVersion": "4e62f28f97f57671",
-      "dataVersion": "23c9dff8cc5f8729"
+      "dataVersion": "8cc83badbfa0d20f"
     },
     {
       "id": "freiburg",
@@ -74,7 +74,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_freiburg.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_freiburg.jsonl.gz.sig",
       "geocoderVersion": "f9927cbc0dc732ee",
-      "dataVersion": "dc0304f0293c10a4"
+      "dataVersion": "51558bff37a698cd"
     },
     {
       "id": "dortmund",
@@ -87,7 +87,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_dortmund.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_dortmund.jsonl.gz.002", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_dortmund.jsonl.gz.003"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_dortmund.jsonl.gz.sig",
       "geocoderVersion": "1a6b0e053de548f4",
-      "dataVersion": "d58b5d0db95fc81d"
+      "dataVersion": "36202640e0cfb3b8"
     },
     {
       "id": "hamburg",
@@ -112,7 +112,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_rostock.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_rostock.jsonl.gz.sig",
       "geocoderVersion": "b485332e4366eba2",
-      "dataVersion": "1a085373b777f37e"
+      "dataVersion": "dcd4e761787a17c5"
     },
     {
       "id": "wuerzburg",
@@ -136,7 +136,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_zug.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_zug.jsonl.gz.sig",
       "geocoderVersion": "f7119f90776ad6f4",
-      "dataVersion": "c3d10e3616688d8f"
+      "dataVersion": "bcffc76bfea545ef"
     },
     {
       "id": "leipzig",
@@ -148,7 +148,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_leipzig.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_leipzig.jsonl.gz.sig",
       "geocoderVersion": "cb77a0305ab27117",
-      "dataVersion": "15862eb04ea57afd"
+      "dataVersion": "35ac9c234d5e1fba"
     },
     {
       "id": "innsbruck",
@@ -173,7 +173,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_frankfurt.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_frankfurt.jsonl.gz.002"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_frankfurt.jsonl.gz.sig",
       "geocoderVersion": "ce768b2d59e54931",
-      "dataVersion": "d202d9a9f1a37575"
+      "dataVersion": "52629b1c47519d8a"
     },
     {
       "id": "graz",
@@ -185,7 +185,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_graz.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_graz.jsonl.gz.sig",
       "geocoderVersion": "deb8c2e7597f3609",
-      "dataVersion": "478cda90789c0eac"
+      "dataVersion": "5c7cd1e5e223a44f"
     },
     {
       "id": "koeln",
@@ -198,7 +198,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_koeln.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_koeln.jsonl.gz.002", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_koeln.jsonl.gz.003", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_koeln.jsonl.gz.004"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_koeln.jsonl.gz.sig",
       "geocoderVersion": "7e075fa343c3f93b",
-      "dataVersion": "89e22d0557e0c1d8"
+      "dataVersion": "caf44499ed8a34bc"
     },
     {
       "id": "stuttgart",
@@ -224,7 +224,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_gelsenkirchen.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_gelsenkirchen.jsonl.gz.002", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_gelsenkirchen.jsonl.gz.003"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_gelsenkirchen.jsonl.gz.sig",
       "geocoderVersion": "697248709c9b6d23",
-      "dataVersion": "95aa661397178e41"
+      "dataVersion": "cf595ba395334a49"
     },
     {
       "id": "bonn",
@@ -250,7 +250,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_krefeld.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_krefeld.jsonl.gz.002", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_krefeld.jsonl.gz.003"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_krefeld.jsonl.gz.sig",
       "geocoderVersion": "455e48942c9c285b",
-      "dataVersion": "f78b18fee5c0e65f"
+      "dataVersion": "eb9e6fd03479f82b"
     },
     {
       "id": "moers",
@@ -263,7 +263,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_moers.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_moers.jsonl.gz.002"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_moers.jsonl.gz.sig",
       "geocoderVersion": "44e9ed7463703f2c",
-      "dataVersion": "85cbf973e3b06460"
+      "dataVersion": "7dd636f39c1ac581"
     },
     {
       "id": "viersen",
@@ -276,7 +276,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_viersen.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_viersen.jsonl.gz.002"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_viersen.jsonl.gz.sig",
       "geocoderVersion": "9ade45d333af50da",
-      "dataVersion": "692122c3e2a224f5"
+      "dataVersion": "cb55afe490865c59"
     },
     {
       "id": "kleve",
@@ -289,7 +289,7 @@
       "geocoderUrlChunks": ["https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_kleve.jsonl.gz.001", "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_kleve.jsonl.gz.002"],
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_kleve.jsonl.gz.sig",
       "geocoderVersion": "b562580c51130b3a",
-      "dataVersion": "6663ad1c20300f64"
+      "dataVersion": "6275846dcc217498"
     },
     {
       "id": "emmerich",
@@ -301,7 +301,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_emmerich.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_emmerich.jsonl.gz.sig",
       "geocoderVersion": "10e71a1c8782c529",
-      "dataVersion": "a30b93065784acc1"
+      "dataVersion": "e9cdfaf9a04d1b7e"
     },
     {
       "id": "xanten",
@@ -313,7 +313,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_xanten.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_xanten.jsonl.gz.sig",
       "geocoderVersion": "df102e6984d04338",
-      "dataVersion": "aa5291f634860009"
+      "dataVersion": "c55d9995ca166896"
     },
     {
       "id": "issum",
@@ -325,7 +325,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_issum.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_issum.jsonl.gz.sig",
       "geocoderVersion": "d8d04a722a1f7e2b",
-      "dataVersion": "6f536daefc6510df"
+      "dataVersion": "04888572fad3bc58"
     },
     {
       "id": "schwalmtal",
@@ -337,7 +337,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_schwalmtal.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_schwalmtal.jsonl.gz.sig",
       "geocoderVersion": "130eb5f6090dc26b",
-      "dataVersion": "81257e8f90a39bb3"
+      "dataVersion": "f969ca266bc36123"
     },
     {
       "id": "bedburg-hau",
@@ -349,7 +349,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_bedburg-hau.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_bedburg-hau.jsonl.gz.sig",
       "geocoderVersion": "745c330dead0510a",
-      "dataVersion": "d8942f07a8138b35"
+      "dataVersion": "47a78d2163847f83"
     },
     {
       "id": "wesel",
@@ -361,7 +361,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_wesel.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_wesel.jsonl.gz.sig",
       "geocoderVersion": "92a66e9e73e7c71d",
-      "dataVersion": "81ec6705492062dd"
+      "dataVersion": "5c35f1eb7489c820"
     },
     {
       "id": "luzern",
@@ -373,7 +373,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_luzern.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_luzern.jsonl.gz.sig",
       "geocoderVersion": "3a82f39b6f7de9cd",
-      "dataVersion": "3ee7781a2f586d8a"
+      "dataVersion": "fdc8baf1f60628a0"
     },
     {
       "id": "winterthur",
@@ -385,7 +385,7 @@
       "geocoderUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_winterthur.jsonl.gz",
       "geocoderSigUrl": "https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/geocoder_winterthur.jsonl.gz.sig",
       "geocoderVersion": "7476e774a787bfa2",
-      "dataVersion": "5a3c7bca20b5d0b2"
+      "dataVersion": "de63836f8526a004"
     }
   ]
 }
