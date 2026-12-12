@@ -106,6 +106,9 @@ services:
       STACK_ROUTING: ${STACK_ROUTING:-1}
       STACK_GEOCODING: ${STACK_GEOCODING:-1}
       CITY_FILTER: ${CITY_FILTER:-}
+      # true = OGC API Features über den Web-Port freigeben (nur lesend) und in
+      # der Kopfzeile der App ausweisen. Ab Werk aus.
+      PUBLIC_OGC_API: ${PUBLIC_OGC_API:-false}
     ports:
       - "${WEB_PORT:-8082}:80"
     volumes:

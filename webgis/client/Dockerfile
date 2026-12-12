@@ -14,6 +14,8 @@ RUN npm run build
 
 FROM nginx:1.30-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Ordner für optionale Freigaben (füllt 10-stack-config.sh beim Start).
+RUN mkdir -p /etc/nginx/baumradar-optional
 COPY --from=build /build/dist/client/browser /usr/share/nginx/html
 # Schreibt beim Containerstart stack.json (gewollte Module) ins Web-Root.
 COPY docker/10-stack-config.sh /docker-entrypoint.d/10-stack-config.sh

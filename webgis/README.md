@@ -114,6 +114,10 @@ Overlay mit dem echten Stand pro Modul — dieselben Meldungen wie `docker logs`
   Vektorkacheln. Verwaltung, Vorschauseiten und OGC API Features sind über den
   Web-Port **nicht** erreichbar (403), sondern nur direkt auf dem GeoServer-Port.
   Der WFS ist auf „nur lesen" gestellt (Dienststufe `BASIC`).
+- **OGC API Features auf Wunsch:** `PUBLIC_OGC_API=true` in `.env` gibt zusätzlich
+  `/geoserver/ogc/features/` über den Web-Port frei — nur lesend (alles außer GET
+  wird abgewiesen) — und die Kopfzeile der App weist den Dienst dann aus. Ab Werk aus:
+  die Instanz ist dann keine per API ansteuerbare Datenquelle für andere Anwendungen.
   Bewusster LAN-Zugriff auf die internen Dienste: `BIND_HOST=0.0.0.0` in `.env`.
 
 ## Dienste
@@ -198,6 +202,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
 | `GEOSERVER_USER` / `GEOSERVER_PASSWORD` | `admin` / Skript: zufällig | GeoServer-Admin |
 | `GEOSERVER_VERSION` | `3.0.2` | Image-Tag. **Achtung:** `3.0.x`/`3.1.x` sind im OSGeo-Registry *Nightly-Snapshots*, keine Releases — `3.0-latest` zieht Patch-Releases automatisch nach, `2.28.4` ist die letzte 2er-Linie |
 | `BIND_HOST` | `127.0.0.1` | Bind-Adresse der internen Dienste (`0.0.0.0` = LAN) |
+| `PUBLIC_OGC_API` | `false` | `true` = OGC API Features über den Web-Port anbieten (nur lesend) und in der App ausweisen |
 | `WEB_PORT` | `8082` | Host-Port des Web-Clients |
 | `CITY_FILTER` | *(leer = alle)* | Kommagetrennte Stadt-IDs, z. B. `wien,linz` — gilt für Loader, Routing **und** Geocoder |
 | `CATALOG_URL` | GitHub Pages | Quelle des Stadtkatalogs |

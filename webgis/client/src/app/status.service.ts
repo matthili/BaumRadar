@@ -16,6 +16,8 @@ interface StackConfig {
   routing: boolean;
   geocoding: boolean;
   cityFilter: string;
+  /** OGC API Features über den Web-Port freigegeben (.env: PUBLIC_OGC_API)? */
+  ogcApi?: boolean;
 }
 
 /** /status/<job>.json — Phasen-Meldung eines Lade-Jobs (Entrypoint-Skripte). */
@@ -46,6 +48,8 @@ export class StatusService {
 
   readonly modules = signal<ModuleStatus[]>([]);
   readonly cityFilter = signal<string>('');
+  /** Nur dann nennt die Kopfzeile OGC API Features — sonst wäre der Hinweis eine leere Zusage. */
+  readonly ogcApiPublic = signal<boolean>(false);
   /** true, solange mindestens ein gewolltes Modul noch nicht bereit ist. */
   readonly anyPending = computed(() =>
     this.modules().some((m) => m.state === 'pending' || m.state === 'stalled'),
@@ -66,6 +70,7 @@ export class StatusService {
       // Alter Stack ohne stack.json → alles gilt als gewollt.
     }
     this.cityFilter.set(this.stack.cityFilter ?? '');
+    this.ogcApiPublic.set(this.stack.ogcApi === true);
     await this.refresh();
   }
 
