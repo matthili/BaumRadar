@@ -49,7 +49,7 @@ All published artifacts are **Ed25519-signed** and carry a **content-based versi
 | `geoserver` | GeoServer 3.0 | OGC services: WMS 1.3.0, WFS 2.0 (+CQL), OGC API Features **+ vector tiles (MVT)** | *(base)* |
 | `web` | nginx + Angular 22, OpenLayers 10 **and** MapLibre GL 5 | map (switchable renderer), filters, routing UI; same-origin proxies | *(base)* |
 | `graph-builder` | osmium-tool, jq | cut city bboxes from country PBFs → `island.osm.pbf` | `routing` |
-| `graphhopper` | GraphHopper 10 | foot/bike routing, zone avoidance via custom model | `routing` |
+| `graphhopper` | GraphHopper 11 | foot/bike routing, zone avoidance via custom model | `routing` |
 | `photon` | Photon 1.2 (OpenSearch) | local address & POI search from the per-city slices | `geocoding` |
 
 Starting is deliberately trivial (**only Docker required** — no Java, no Node on the host):
@@ -187,7 +187,10 @@ The same ring also spins **during a route computation** (overlay line "berechnet
 ## Security (home/school-network friendly)
 
 - **No default passwords**: `start.cmd`/`start.sh` generates random credentials for PostGIS and GeoServer when creating the `.env`. (The PostGIS password is baked in at first volume initialisation — changing it later requires `docker compose down -v`.)
-- **Localhost only**: GeoServer admin, PostGIS, GraphHopper and Photon bind to `127.0.0.1` by default. **Only the web client (8082) is visible on the LAN** — and it forwards read-only services same-origin (no admin access, no WFS-T). Deliberate LAN exposure: `BIND_HOST=0.0.0.0`.
+- **Localhost only**: GeoServer admin, PostGIS, GraphHopper and Photon bind to `127.0.0.1` by default. **Only the web client (8082) is visible on the LAN.** Deliberate LAN exposure of the internal services: `BIND_HOST=0.0.0.0`.
+- **Allow-list in the proxy**: of GeoServer, nginx forwards only the three addresses the client needs — `/geoserver/baumradar/wms`, `/geoserver/baumradar/wfs` and the vector tiles under `/geoserver/gwc/service/tms/1.0.0/`. Everything else under `/geoserver` ends in a 403: administration (REST, web UI, login, tile-cache REST), preview and info pages, OGC API Features. Those services still exist — directly on the local GeoServer port.
+- **Read-only WFS**: the loader sets the WFS service level to `BASIC`. Transactions are neither advertised nor accepted, not even with the admin password.
+- **Crash brakes**: GraphHopper and Photon stop after three failed starts in a row and report the error in the status overlay instead of re-importing forever under `restart: unless-stopped`.
 
 ---
 
@@ -213,6 +216,25 @@ Things only real operation revealed — documented because they teach something:
 | **`restart: unless-stopped` + a crashing one-time import = infinite loop** | The overlay counts the cities up **again and again**, "running for 3 min" after 12 hours, SSDs glowing all night (~18 GB written **per round**) | The Photon import (one single, long Java run) crashed (cause: duplicates, see next row — first wrongly blamed on the heap), the container exited, and `restart: unless-stopped` dutifully started over. A one-shot step inside an always-restart container **must** have a crash counter: after 3 failed attempts the entrypoint now halts honestly (`sleep infinity`), the status names attempt and remedy, and changed settings reset the counter automatically (the import heap has been tunable via `.env` since). Rule of thumb: "running for 3 minutes" after 12 hours is not a clock — it's a roundabout. |
 | **"It already deduplicates" — asserted, never verified** | The 19-city import dies after 4.35 M places: `version_conflict_engine_exception … 2911 failed items in bulk` — while every city imports fine on its own | City margins overlap on purpose (every file is self-contained — a place may live in several). The docs claimed "Photon deduplicates via the place_id" — **an assumption written down as fact**: Photon imports with `op_type=create`, every duplicate is a 409, and the whole import blows up. It surfaced only on the first real multi-city import — single-city tests *cannot* find this bug, because only the overlap creates it. Fix: dedup while merging in the entrypoint (jq splits batch lines, awk: first occurrence per `place_id` wins). Rule of thumb: whatever the docs claim about third-party behaviour is fiction until a test confirms it — and overlap features need overlap tests. |
 | **`set -euo pipefail` + SIGPIPE = silent death** | `bash start.sh` on Linux: the prompt returns immediately, **zero output** (exit code 141) | Password generation read the endless `/dev/urandom` through `tr` and cut with `head -c 24`: `head` closes the pipe after 24 chars, `tr` dies of **SIGPIPE** (128+13 = 141), `pipefail` turns that into a pipeline failure and `set -e` aborts — **before the first message**. Of all things, the robustness flags made the bug invisible; it surfaced only on the very first Linux run of the script (Windows uses `start.ps1`). Fix: read a finite amount (`head -c 512 /dev/urandom \| tr -dc …`) and trim **in bash** (`${raw:0:24}`) — every consumer now reads to EOF, nobody closes early. Plus a banner as the very first line, so the script can never again die *completely* silent. Rule of thumb: exit 141 with no output = SIGPIPE under `pipefail` — `head`/`grep -m`/`… \| true` downstream of infinite sources are the usual suspects. |
+| **A security claim nobody measured** | For months this document said "the web client forwards read-only services only (no admin access, no WFS-T)" — in fact GeoServer's REST administration, web UI, login and info pages were reachable through the public address | nginx forwarded `location /geoserver/` **wholesale**, which made binding the GeoServer port to `127.0.0.1` pointless; the only barrier was the admin password. The claim had never been measured. Fix: an **allow-list** instead of pass-through (only the three client addresses), WFS set to `BASIC`. A deny-list would not have been enough: GeoServer matches paths case-insensitively (`/REST/` works like `/rest/`) and ships more pages than one thinks to list. Rule of thumb: a reverse proxy that forwards a whole prefix publishes everything the service behind it can do — not just what your own client uses. |
+| **nginx: a `;` in a regex ends the directive** | web container in a restart loop: `directive "location" has no opening "{"` | A `location ~ …([/;]\|$)` without quotes — nginx reads the `;` as the end of the directive. Patterns with special characters belong in quotes. Caught locally; on the server the whole site would have gone down. Rule of thumb: always run `nginx -t` inside the built container before rolling out proxy rules. |
+| **A service nobody watches ages unnoticed** | GraphHopper 10.0 was publicly reachable while a critical vulnerability had been known for two months: unauthenticated code execution through the `custom_model` of a routing request (GHSA-mg8w-mq9r-f9c6, affecting 3.0 to 11.0) — the very feature the client uses to avoid allergy zones | It only surfaced because an update plan looked up every version. Fix: GraphHopper 11.1. Rule of thumb: every component reachable from the network needs someone who reads its security advisories — "it runs" says nothing about security. |
+| **GraphHopper 11: sorting step + incomplete ways** | After the update to 11.1 the container builds the graph, dies and starts over — 42 rounds before anyone looked: `ArrayIndexOutOfBoundsException: Index -1` in `sortEdges` | GraphHopper 11 sorts the graph after the import. That step crashes when ways reference nodes missing from the file (GraphHopper issue #3409, fixed for 12.0) — and `osmium extract -s simple` leaves exactly such ways at the edges of the city extracts. GraphHopper 10 silently tolerated them. Fix: `graph.sort: false`, plus a crash brake in the entrypoint. The local test had run with **one** city and found nothing; five cities did not trigger it either. Rule of thumb: a test on a slice of the data proves nothing about the whole — anything that rebuilds the graph gets built with all cities before rollout. |
+| **A graph cache belongs to one version** | GraphHopper 11.1 will not start on a cache built by 10.0: `Unexpected version for 'edges'. Got: 23, expected: 24` | The cache format changes between major versions. The entrypoint therefore keeps a version stamp next to the cache and discards a foreign cache itself. Rehearsed before rollout — this case went smoothly on the server. |
+
+---
+
+## Version change: GraphHopper 10.0 → 11.1 (December 2026)
+
+The trigger was a critical security vulnerability (see pitfalls), not a wish for something new.
+Neither the client nor the profiles in `config.yml` needed changing: six comparison routes
+(on foot and by bike, without avoidance and with two avoidance strengths) are identical under
+10.0 and 11.1 in distance, time and geometry.
+
+The update still had to bring three things: the **version stamp** for the graph cache (11.1
+cannot read a 10.0 cache), **`graph.sort: false`** (the new sorting step cannot cope with our
+island cut by `osmium extract -s simple`) and the **crash brake**. Still open: building the
+island with complete ways — then sorting can be switched back on.
 
 ---
 

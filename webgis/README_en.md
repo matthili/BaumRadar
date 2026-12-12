@@ -109,8 +109,13 @@ an overlay with the real per-module state — the same messages as `docker logs`
   first initialised — changing it later requires `docker compose down -v`.
 - **Localhost only:** GeoServer admin, PostGIS, GraphHopper and Photon are bound to
   `127.0.0.1` by default — not reachable on the LAN. Only the web client (port 8082)
-  is visible on the network; it forwards read-only services same-origin (no admin
-  access, no WFS-T). Deliberate LAN access to the internal services:
+  is visible on the network.
+- **Allow-list in the proxy:** of GeoServer, nginx forwards only what the client
+  needs — `/geoserver/baumradar/wms`, `/geoserver/baumradar/wfs` and the vector
+  tiles. Administration, preview pages and OGC API Features are **not** reachable
+  through the web port (403), only directly on the GeoServer port. The WFS is set
+  to read-only (service level `BASIC`).
+- Deliberate LAN access to the internal services:
   `BIND_HOST=0.0.0.0` in `.env`.
 
 ## Services
@@ -195,7 +200,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
 | `WEB_PORT` | `8082` | host port of the web client |
 | `CITY_FILTER` | *(empty = all)* | comma-separated city IDs, e.g. `wien,linz` — applies to loader, routing **and** geocoder |
 | `CATALOG_URL` | GitHub Pages | source of the city catalog |
-| `GH_VERSION` / `GRAPHHOPPER_PORT` / `GH_JAVA_OPTS` | `10.0` / `8989` / `-Xmx2g` | GraphHopper (profile `routing`) |
+| `GH_VERSION` / `GRAPHHOPPER_PORT` / `GH_JAVA_OPTS` | `11.1` / `8989` / `-Xmx2g` | GraphHopper (profile `routing`). Set the version only to deviate from the Compose default; **never below 11.1** (security vulnerability up to 11.0) |
 | `BBOX_MARGIN_DEG` | `0.03` | margin around city bboxes for the island graph |
 | `PHOTON_VERSION` / `PHOTON_PORT` | `1.2.1` / `2322` | Photon geocoder (profile `geocoding`) |
 | `PHOTON_IMPORT_JAVA_OPTS` | `-Xmx4g` | heap for the **one-time** index import — for all 31 cities (~20 GB raw) raise to `-Xmx6g`/`-Xmx8g` if the import crashes |

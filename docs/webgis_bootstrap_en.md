@@ -77,16 +77,16 @@ webgis/
    GEOSERVER_PORT=8081
    GEOSERVER_USER=admin
    GEOSERVER_PASSWORD=geoserver   # also replaced by a random value
-   GEOSERVER_VERSION=3.0.0         # "3.0.x"/"3.1.x" would be nightly snapshots!
+   # GEOSERVER_VERSION=3.0.0      # set only to deviate from the Compose default
    BIND_HOST=127.0.0.1            # hardening: internal services localhost-only (0.0.0.0 = LAN)
    WEB_PORT=8082
    CITY_FILTER=                   # empty = all cities; e.g. "zug,wien"
    CATALOG_URL=https://raw.githubusercontent.com/<user>/<repo>/master/docs/data/catalog.json
-   GH_VERSION=10.0
+   # GH_VERSION=11.1              # set only to deviate from the Compose default
    GRAPHHOPPER_PORT=8989
    BBOX_MARGIN_DEG=0.03
    EXTRACT_BATCH=1                # cities per osmium run (~1.5 GB RAM/city)
-   PHOTON_VERSION=1.2.1
+   # PHOTON_VERSION=1.2.1         # set only to deviate from the Compose default
    PHOTON_PORT=2322
    PHOTON_IMPORT_JAVA_OPTS=-Xmx4g # heap for the index import (31 cities ≈ 20 GB raw)
    PHOTON_JAVA_OPTS=-Xmx1g
@@ -168,13 +168,19 @@ GeoServer admin to click through: `http://localhost:8081/geoserver` (credentials
 **Wire — this is the core.** nginx is both web server *and* reverse proxy. In
 `nginx.conf`:
 ```nginx
-location /geoserver/   { proxy_pass http://geoserver:8080/geoserver/; }
+# GeoServer: allow-list — only what the client needs, everything else ends in a 403
+location = /geoserver/baumradar/wms      { proxy_pass http://geoserver:8080/geoserver/baumradar/wms; }
+location = /geoserver/baumradar/wfs      { proxy_pass http://geoserver:8080/geoserver/baumradar/wfs; }
+location /geoserver/gwc/service/tms/1.0.0/ { proxy_pass http://geoserver:8080/geoserver/gwc/service/tms/1.0.0/; }
+location /geoserver                      { return 403; }
 location /graphhopper/ { resolver 127.0.0.11; set $u http://graphhopper:8989; … }
 location /photon/      { resolver 127.0.0.11; set $u http://photon:2322;   … }
 location /status/      { alias /webstatus/; }        # loading status from the statusdata volume
 ```
 So the browser sees only **one port (8082)** yet reaches GeoServer, GraphHopper and Photon
-under the same origin — no CORS, and only *one* port needs to be exposed to the LAN. The
+under the same origin — no CORS, and only *one* port needs to be exposed to the LAN.
+**Important:** never forward GeoServer as a whole prefix (`location /geoserver/`) — that
+would make administration, login and preview pages reachable through the web port too. The
 optional upstreams (graphhopper/photon) are resolved by nginx **per request via a resolver
 variable** → nginx starts even when those profiles aren't running (502 per request instead
 of a startup failure).

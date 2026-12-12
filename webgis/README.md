@@ -108,8 +108,12 @@ Overlay mit dem echten Stand pro Modul — dieselben Meldungen wie `docker logs`
   des Datenbank-Volumes eingebrannt — späteres Ändern braucht `docker compose down -v`.
 - **Nur localhost:** GeoServer-Admin, PostGIS, GraphHopper und Photon sind
   standardmäßig an `127.0.0.1` gebunden — im LAN nicht erreichbar. Nur der
-  Web-Client (Port 8082) ist im Netz sichtbar; er reicht ausschließlich lesende
-  Dienste same-origin durch (kein Admin-Zugang, kein WFS-T).
+  Web-Client (Port 8082) ist im Netz sichtbar.
+- **Erlaubnisliste im Proxy:** Von GeoServer reicht nginx nur durch, was der Client
+  braucht — `/geoserver/baumradar/wms`, `/geoserver/baumradar/wfs` und die
+  Vektorkacheln. Verwaltung, Vorschauseiten und OGC API Features sind über den
+  Web-Port **nicht** erreichbar (403), sondern nur direkt auf dem GeoServer-Port.
+  Der WFS ist auf „nur lesen" gestellt (Dienststufe `BASIC`).
   Bewusster LAN-Zugriff auf die internen Dienste: `BIND_HOST=0.0.0.0` in `.env`.
 
 ## Dienste
@@ -197,7 +201,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
 | `WEB_PORT` | `8082` | Host-Port des Web-Clients |
 | `CITY_FILTER` | *(leer = alle)* | Kommagetrennte Stadt-IDs, z. B. `wien,linz` — gilt für Loader, Routing **und** Geocoder |
 | `CATALOG_URL` | GitHub Pages | Quelle des Stadtkatalogs |
-| `GH_VERSION` / `GRAPHHOPPER_PORT` / `GH_JAVA_OPTS` | `10.0` / `8989` / `-Xmx2g` | GraphHopper (Profil `routing`) |
+| `GH_VERSION` / `GRAPHHOPPER_PORT` / `GH_JAVA_OPTS` | `11.1` / `8989` / `-Xmx2g` | GraphHopper (Profil `routing`). Version nur setzen, um vom Compose-Default abzuweichen; **nie unter 11.1** (Sicherheitslücke bis 11.0) |
 | `BBOX_MARGIN_DEG` | `0.03` | Rand um Stadt-BBoxen beim Insel-Graph |
 | `PHOTON_VERSION` / `PHOTON_PORT` | `1.2.1` / `2322` | Photon-Geocoder (Profil `geocoding`) |
 | `PHOTON_IMPORT_JAVA_OPTS` | `-Xmx4g` | Heap für den **einmaligen** Index-Import — bei allen 31 Städten (~20 GB Rohdaten) ggf. auf `-Xmx6g`/`-Xmx8g` erhöhen, wenn der Import abstürzt |

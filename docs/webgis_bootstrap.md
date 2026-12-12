@@ -77,16 +77,16 @@ webgis/
    GEOSERVER_PORT=8081
    GEOSERVER_USER=admin
    GEOSERVER_PASSWORD=geoserver   # ebenfalls zufällig ersetzt
-   GEOSERVER_VERSION=3.0.0         # "3.0.x"/"3.1.x" wären Nightly-Snapshots!
+   # GEOSERVER_VERSION=3.0.0      # nur setzen, um vom Compose-Default abzuweichen
    BIND_HOST=127.0.0.1            # Härtung: interne Dienste nur lokal (0.0.0.0 = LAN)
    WEB_PORT=8082
    CITY_FILTER=                   # leer = alle Städte; z. B. "zug,wien"
    CATALOG_URL=https://raw.githubusercontent.com/<user>/<repo>/master/docs/data/catalog.json
-   GH_VERSION=10.0
+   # GH_VERSION=11.1              # nur setzen, um vom Compose-Default abzuweichen
    GRAPHHOPPER_PORT=8989
    BBOX_MARGIN_DEG=0.03
    EXTRACT_BATCH=1                # Städte je osmium-Lauf (~1,5 GB RAM/Stadt)
-   PHOTON_VERSION=1.2.1
+   # PHOTON_VERSION=1.2.1         # nur setzen, um vom Compose-Default abzuweichen
    PHOTON_PORT=2322
    PHOTON_IMPORT_JAVA_OPTS=-Xmx4g # Heap für den Index-Import (31 Städte ≈ 20 GB Rohdaten)
    PHOTON_JAVA_OPTS=-Xmx1g
@@ -176,13 +176,19 @@ der inaktive wird erst bei Bedarf nachgeladen. Details in der
 **Verbinden — das ist der Kern.** nginx ist zugleich Webserver *und* Reverse-Proxy. In
 `nginx.conf`:
 ```nginx
-location /geoserver/   { proxy_pass http://geoserver:8080/geoserver/; }
+# GeoServer: Erlaubnisliste — nur was der Client braucht, der Rest endet mit 403
+location = /geoserver/baumradar/wms      { proxy_pass http://geoserver:8080/geoserver/baumradar/wms; }
+location = /geoserver/baumradar/wfs      { proxy_pass http://geoserver:8080/geoserver/baumradar/wfs; }
+location /geoserver/gwc/service/tms/1.0.0/ { proxy_pass http://geoserver:8080/geoserver/gwc/service/tms/1.0.0/; }
+location /geoserver                      { return 403; }
 location /graphhopper/ { resolver 127.0.0.11; set $u http://graphhopper:8989; … }
 location /photon/      { resolver 127.0.0.11; set $u http://photon:2322;   … }
 location /status/      { alias /webstatus/; }        # Lade-Status aus dem statusdata-Volume
 ```
 Damit sieht der Browser nur **einen Port (8082)**, spricht aber GeoServer, GraphHopper
-und Photon unter demselben Origin an — kein CORS, und nur *ein* Port muss ins LAN. Die
+und Photon unter demselben Origin an — kein CORS, und nur *ein* Port muss ins LAN.
+**Wichtig:** GeoServer nie als ganzes Präfix (`location /geoserver/`) durchreichen — damit
+wären auch Verwaltung, Anmeldung und Vorschauseiten über den Web-Port erreichbar. Die
 optionalen Upstreams (graphhopper/photon) löst nginx per **Resolver-Variable erst pro
 Request** auf → nginx startet auch, wenn diese Profile gar nicht laufen (dann 502 statt
 Startfehler).
