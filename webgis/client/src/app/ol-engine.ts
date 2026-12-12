@@ -18,7 +18,8 @@ import { Style, Stroke, Circle as CircleStyle, Fill } from 'ol/style';
 import type { Coordinate } from 'ol/coordinate';
 import { GeoServerService } from './geoserver.service';
 import { MapCallbacks, MapEngine, POPUP_MAX_WIDTH, POPUP_OFFSET, ViewState, coveredRight } from './map-engine';
-import { LonLat, PopupData, TreeHit, ZoneHit } from './models';
+import { LonLat, PopupData } from './models';
+import { queryPopup } from './popup-query';
 
 /**
  * Karten-Motor „serverseitig aufbereitet": OpenLayers zeigt fertig gerenderte
@@ -42,6 +43,8 @@ export class OlEngine implements MapEngine {
   private routingSource?: VectorSource;
   private routingMode = false;
   private onRoutingPoint?: (p: LonLat) => void;
+  /** Laufende Nummer der Klick-Abfrage — eine überholte Antwort wird verworfen. */
+  private infoSeq = 0;
 
   constructor(private readonly zone: NgZone) {}
 
@@ -255,60 +258,34 @@ export class OlEngine implements MapEngine {
     });
   }
 
-  /** WMS GetFeatureInfo auf Bäume + Zonen am Klickpunkt (nutzt den aktiven CQL-Filter mit). */
+  /** Klick-Abfrage über den gemeinsamen Weg aus popup-query.ts (nutzt den aktiven CQL-Filter mit). */
   private async queryFeatureInfo(
     coordinate: Coordinate,
     onFeatureInfo: (data: PopupData | null) => void,
   ): Promise<void> {
-    const view = this.map!.getView();
-    const resolution = view.getResolution();
+    const resolution = this.map!.getView().getResolution();
     if (resolution === undefined) return;
-
-    const options = { INFO_FORMAT: 'application/json', FEATURE_COUNT: '6', BUFFER: '10' };
-    const treesUrl = this.treesLayer!.getVisible()
-      ? this.treesSource!.getFeatureInfoUrl(coordinate, resolution, 'EPSG:3857', options)
-      : undefined;
-    const zonesUrl = this.zonesLayer!.getVisible()
-      ? this.zonesSource!.getFeatureInfoUrl(coordinate, resolution, 'EPSG:3857', options)
-      : undefined;
-
-    try {
-      const [trees, zones] = await Promise.all([
-        treesUrl ? this.fetchInfo(treesUrl) : Promise.resolve([]),
-        zonesUrl ? this.fetchInfo(zonesUrl) : Promise.resolve([]),
-      ]);
-
-      const data: PopupData = {
-        trees: trees.map(
-          (p): TreeHit => ({
-            genusDe: (p['genus_de'] as string) ?? 'Unbekannt',
-            genusEn: (p['genus_en'] as string) ?? null,
-            speciesDe: (p['species_de'] as string) ?? null,
-            speciesEn: (p['species_en'] as string) ?? null,
-          }),
-        ),
-        zones: zones.map(
-          (p): ZoneHit => ({
-            genusDe: (p['genus_de'] as string) ?? 'Unbekannt',
-            treeCount: (p['tree_count'] as number) ?? 0,
-            radiusM: (p['radius_m'] as number) ?? 0,
-          }),
-        ),
-      };
-
-      if (data.trees.length === 0 && data.zones.length === 0) {
-        this.popupOverlay?.setPosition(undefined);
-        onFeatureInfo(null);
-      } else {
-        // Erst die Seite wählen, dann zeigen: `autoPan` rechnet mit der Endlage.
-        this.placePopup(coordinate);
-        this.popupOverlay?.setPosition(coordinate);
-        onFeatureInfo(data);
-      }
-    } catch {
+    const seq = ++this.infoSeq;
+    const result = await queryPopup({
+      x: coordinate[0],
+      y: coordinate[1],
+      resolution,
+      cql: String(this.treesSource!.getParams()['CQL_FILTER'] ?? 'INCLUDE'),
+      trees: this.treesLayer!.getVisible(),
+      zones: this.zonesLayer!.getVisible(),
+    });
+    if (seq !== this.infoSeq) return; // inzwischen wurde woanders geklickt
+    if (!result.data) {
       this.popupOverlay?.setPosition(undefined);
       onFeatureInfo(null);
+      return;
     }
+    // Das Popup zeigt auf den gewählten Baum, nicht auf die Klickstelle daneben.
+    // Erst die Seite wählen, dann zeigen: `autoPan` rechnet mit der Endlage.
+    const at: Coordinate = [result.x, result.y];
+    this.placePopup(at);
+    this.popupOverlay?.setPosition(at);
+    onFeatureInfo(result.data);
   }
 
   /**
@@ -330,15 +307,6 @@ export class OlEngine implements MapEngine {
     if (overlay.getPositioning() === positioning) return;
     overlay.setPositioning(positioning);
     overlay.setOffset(beside ? [-POPUP_OFFSET, 0] : [0, -POPUP_OFFSET]);
-  }
-
-  private async fetchInfo(url: string): Promise<Record<string, unknown>[]> {
-    const response = await fetch(url);
-    if (!response.ok) return [];
-    const fc = (await response.json()) as {
-      features?: { properties: Record<string, unknown> }[];
-    };
-    return (fc.features ?? []).map((f) => f.properties);
   }
 
   private wmsSource(layer: string): TileWMS {

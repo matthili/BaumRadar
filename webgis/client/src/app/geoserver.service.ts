@@ -1,3 +1,4 @@
+import { PICK_MAX_FEATURES, PICK_RADIUS_PX } from './popup-pick';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -122,6 +123,59 @@ export class GeoServerService {
   /** CQL-Filter für eine einzelne Stadt; `null` = keine Einschränkung. */
   static cityCql(cityId: string | null): string | null {
     return cityId ? `city_id = '${cityId.replaceAll("'", "''")}'` : null;
+  }
+
+  /**
+   * WMS-GetFeatureInfo-Adresse für „alle Bäume im Fangradius um diesen Punkt" (Punkt
+   * und Auflösung in EPSG:3857). Angefragt wird ein 101×101-Pixel-Fenster um den
+   * Klick mit der Auflösung der Karte — so gelten dieselben Maßstabsregeln des Stils
+   * wie im sichtbaren Kartenbild, und der Fangradius (`BUFFER`) zählt in Bildschirm-
+   * Pixeln. `propertyName` hält die Antwort klein; die Lage (`geom`) muss dabei sein.
+   */
+  static treesNearUrl(x: number, y: number, resolution: number, activeCql: string): string {
+    const half = 50.5 * resolution;
+    const params = new URLSearchParams({
+      SERVICE: 'WMS',
+      VERSION: '1.3.0',
+      REQUEST: 'GetFeatureInfo',
+      LAYERS: 'baumradar:trees',
+      QUERY_LAYERS: 'baumradar:trees',
+      CRS: 'EPSG:3857',
+      BBOX: [x - half, y - half, x + half, y + half].join(','),
+      WIDTH: '101',
+      HEIGHT: '101',
+      I: '50',
+      J: '50',
+      INFO_FORMAT: 'application/json',
+      FEATURE_COUNT: String(PICK_MAX_FEATURES),
+      BUFFER: String(PICK_RADIUS_PX),
+      propertyName: 'id,city_id,genus_de,genus_en,species_de,species_en,geom',
+      CQL_FILTER: activeCql || 'INCLUDE',
+    });
+    return `${GeoServerService.WMS_URL}?${params}`;
+  }
+
+  /**
+   * WFS-Adresse für „alle Allergiezonen, die diesen Punkt enthalten" — die Zonen-
+   * Abfrage des Popups. Exakter Lagetest in der Datenbank statt Pixel-Treffer
+   * im Kartenbild, damit das Ergebnis nicht von der Zoomstufe abhängt.
+   *
+   * Bewusst WFS 1.0.0: Dort liest GeoServer den Punkt im CQL-Filter als (Länge
+   * Breite). Unter 2.0.0 erwartet er für diese EPSG:4326-Ebene (Breite Länge) —
+   * derselbe Filter liefert dann stillschweigend 0 Treffer (gemessen 12.12.2026).
+   */
+  static zonesAtUrl(lon: number, lat: number, activeCql: string): string {
+    const here = `INTERSECTS(geom, POINT(${lon} ${lat}))`;
+    const params = new URLSearchParams({
+      service: 'WFS',
+      version: '1.0.0',
+      request: 'GetFeature',
+      typeName: 'baumradar:allergy_zones',
+      outputFormat: 'application/json',
+      maxFeatures: '500',
+      cql_filter: activeCql && activeCql !== 'INCLUDE' ? `${here} AND (${activeCql})` : here,
+    });
+    return `${GeoServerService.WFS_URL}?${params}`;
   }
 
   /** Verknüpft CQL-Teilfilter mit AND; `INCLUDE` (Neutralelement), wenn keiner aktiv ist. */

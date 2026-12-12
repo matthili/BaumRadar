@@ -7,7 +7,9 @@ import { NgZone } from '@angular/core';
 import { Map as MlMap, NavigationControl, Popup, LngLat, GeoJSONSource, StyleSpecification, FilterSpecification, getVersion, setWorkerUrl } from 'maplibre-gl';
 import type { Feature as GeoJsonFeature } from 'geojson';
 import { MapCallbacks, MapEngine, POPUP_OFFSET, ViewState, coveredRight } from './map-engine';
-import { LonLat, PopupData, TreeHit, ZoneHit } from './models';
+import { LonLat, PopupData } from './models';
+import { GeoServerService } from './geoserver.service';
+import { queryPopup, toLonLat, toMercator } from './popup-query';
 
 /**
  * Karten-Motor „lokal aufbereitet": MapLibre GL rendert Vektorkacheln aus dem
@@ -17,8 +19,9 @@ import { LonLat, PopupData, TreeHit, ZoneHit } from './models';
  * Zoom-Leiter der Generalisierung (Zahlen in OL-Zählung, MapLibre = OL − 1):
  * Stadtpunkte < 8 → Rasterzellen (Bänder 8/11/13, gefärbt nach dominanter
  * Gattung) → Einzelbäume ab 14. Klick auf Stadtpunkt/Zelle zoomt hinein;
- * Popups gibt es wie im OL-Motor für Bäume und Zonen (Attribute stecken in
- * der Kachel — der Klick kostet keinen Server-Umlauf).
+ * Popups gibt es wie im OL-Motor für Bäume und Zonen. Ihr Inhalt kommt bewusst
+ * vom Server und nicht aus den Kacheln (siehe popup-query.ts) — sonst hinge er
+ * von der Zoomstufe ab.
  */
 export class MaplibreEngine implements MapEngine {
   /** MapLibre zählt Zoom eine Stufe niedriger als OpenLayers (512er- vs. 256er-Kachel). */
@@ -35,6 +38,10 @@ export class MaplibreEngine implements MapEngine {
   private popup?: Popup;
   private popupElement?: HTMLElement;
   private popupResize?: ResizeObserver;
+  /** Laufende Nummer der Klick-Abfrage — eine überholte Antwort wird verworfen. */
+  private infoSeq = 0;
+  /** Aktiver Filter als CQL für die Klick-Abfrage (das Kartenbild filtert per Stil). */
+  private cql = 'INCLUDE';
   private routingMode = false;
   private onRoutingPoint?: (p: LonLat) => void;
   private treesVisible = true;
@@ -119,6 +126,7 @@ export class MaplibreEngine implements MapEngine {
 
   /** Filter = Stil-Filter direkt auf der GPU-Ebene — ohne Server-Umlauf. */
   setFilter(genera: ReadonlySet<string>, cityId: string | null): void {
+    this.cql = GeoServerService.combineCql(GeoServerService.genusCql(genera), GeoServerService.cityCql(cityId));
     const parts: FilterSpecification[] = [];
     if (genera.size > 0) parts.push(['in', ['get', 'genus_de'], ['literal', [...genera]]] as FilterSpecification);
     if (cityId) parts.push(['==', ['get', 'city_id'], cityId] as FilterSpecification);
@@ -193,6 +201,7 @@ export class MaplibreEngine implements MapEngine {
   }
 
   hidePopup(): void {
+    this.infoSeq++; // eine noch laufende Klick-Abfrage soll kein Popup mehr öffnen
     this.popupResize?.disconnect();
     this.popupResize = undefined;
     this.popup?.remove();
@@ -340,37 +349,28 @@ export class MaplibreEngine implements MapEngine {
       return;
     }
 
-    const layers = [
-      ...(this.treesVisible ? ['trees'] : []),
-      ...(this.zonesVisible ? ['zones'] : []),
-    ];
-    const hits = layers.length > 0 ? this.map.queryRenderedFeatures(px, { layers }) : [];
-    const trees: TreeHit[] = [];
-    const zones: ZoneHit[] = [];
-    for (const f of hits.slice(0, 6)) {
-      const p = f.properties as Record<string, unknown>;
-      if (f.layer.id === 'trees') {
-        trees.push({
-          genusDe: (p['genus_de'] as string) ?? 'Unbekannt',
-          genusEn: (p['genus_en'] as string) ?? null,
-          speciesDe: (p['species_de'] as string) ?? null,
-          speciesEn: (p['species_en'] as string) ?? null,
-        });
-      } else {
-        zones.push({
-          genusDe: (p['genus_de'] as string) ?? 'Unbekannt',
-          treeCount: Number(p['tree_count'] ?? 0),
-          radiusM: Number(p['radius_m'] ?? 0),
-        });
-      }
-    }
+    // Die Antwort kommt über den gemeinsamen Weg aus popup-query.ts vom Server und
+    // nicht aus den Kacheln — Begründung dort (gerundete Lagen, vereinfachte Ränder).
+    const seq = ++this.infoSeq;
+    const [x, y] = toMercator(lngLat.lng, lngLat.lat);
+    // EPSG:3857-Einheiten je Bildschirm-Pixel bei 512er-Kacheln.
+    const resolution = (2 * Math.PI * 6378137) / (512 * 2 ** this.map.getZoom());
+    void queryPopup({ x, y, resolution, cql: this.cql, trees: this.treesVisible, zones: this.zonesVisible })
+      .then((result) => {
+        if (seq !== this.infoSeq || !this.map) return; // überholt oder Motor abgebaut
+        if (!result.data) {
+          this.hidePopup();
+          onFeatureInfo(null);
+          return;
+        }
+        onFeatureInfo(result.data);
+        // Das Popup zeigt auf den gewählten Baum, nicht auf die Klickstelle daneben.
+        this.showPopup(toLonLat(result.x, result.y));
+      });
+  }
 
-    if (trees.length === 0 && zones.length === 0) {
-      this.hidePopup();
-      onFeatureInfo(null);
-      return;
-    }
-    onFeatureInfo({ trees, zones });
+  private showPopup(anchor: [number, number]): void {
+    if (!this.map) return;
     this.hidePopup();
     // className: Das Glas-Panel bringt Hintergrund, Rand und Schatten selbst mit;
     // die weiße MapLibre-Hülle samt Spitze wird in styles.scss abgeschaltet.
@@ -383,7 +383,7 @@ export class MaplibreEngine implements MapEngine {
       className: 'br-popup',
       padding: { right: coveredRight(this.map.getContainer()) },
     })
-      .setLngLat(lngLat)
+      .setLngLat(anchor)
       .setDOMContent(this.popupElement!)
       .addTo(this.map);
     this.popup = popup;

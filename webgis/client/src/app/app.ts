@@ -12,6 +12,7 @@ import { CatalogService } from './catalog.service';
 import { GeoServerService } from './geoserver.service';
 import { MapService } from './map.service';
 import { GeocoderService } from './geocoder.service';
+import { otherZonesLabel } from './popup-pick';
 import { City, GenusStat, GeocodeHit, LonLat, PopupData, RouteProfile, RouteResult, SpeciesStat } from './models';
 import { RoutingService } from './routing.service';
 import { StatusService } from './status.service';
@@ -559,6 +560,9 @@ export class App implements AfterViewInit {
     if (min < 60) return `${min} min`;
     return `${Math.floor(min / 60)} h ${min % 60} min`;
   }
+
+  /** Hinweiszeile im Popup zu den übrigen Zonen an derselben Stelle. */
+  readonly otherZonesLabel = otherZonesLabel;
 
   fmt(n: number): string {
     return n.toLocaleString('de-AT');

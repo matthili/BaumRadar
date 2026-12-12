@@ -33,7 +33,7 @@ export interface SpeciesStat {
   treeCount: number;
 }
 
-/** Baum-Treffer aus WMS GetFeatureInfo. */
+/** Baum im Popup (Server-Ansicht: WMS GetFeatureInfo, Browser-Ansicht: Vektorkachel). */
 export interface TreeHit {
   genusDe: string;
   genusEn: string | null;
@@ -41,7 +41,7 @@ export interface TreeHit {
   speciesEn: string | null;
 }
 
-/** Allergiezonen-Treffer aus WMS GetFeatureInfo. */
+/** Allergiezone im Popup (Server-Ansicht: WFS, Browser-Ansicht: Vektorkachel). */
 export interface ZoneHit {
   genusDe: string;
   treeCount: number;
@@ -50,8 +50,12 @@ export interface ZoneHit {
 
 /** Inhalt der Karten-Sprechblase nach einem Klick. */
 export interface PopupData {
+  /** Der dem Klick nächste Baum; mehrere nur, wenn sie auf derselben Koordinate stehen. */
   trees: TreeHit[];
-  zones: ZoneHit[];
+  /** Zone der eigenen Gattung des Baums (bei mehreren die größte); ohne Baum die größte Zone am Klickpunkt. */
+  zone: ZoneHit | null;
+  /** Alle übrigen Zonen an derselben Stelle: Anzahl und ihre Gattungen (jede einmal, größte Zone zuerst). */
+  otherZones: { count: number; genera: string[] };
 }
 
 /** Routing-Profil (GraphHopper). */

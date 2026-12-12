@@ -916,6 +916,14 @@
       margin-top: 12px;
     }
   }
+
+  // Übrige Zonen an derselben Stelle — bewusst nur eine leise Zeile: In dichten
+  // Städten liegt ein Baum im Mittel in acht Zonen (Wien, gemessen).
+  .zone-more {
+    margin-top: 6px;
+    color: var(--br-on-glass-muted);
+    font-size: 12px;
+  }
 }
 
 /* --- Schmale Screens ------------------------------------------------------- */

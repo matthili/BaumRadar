@@ -292,12 +292,15 @@
         }
       </div>
     }
-    @if (p.zones.length > 0) {
+    @if (p.zone; as z) {
       <div class="zone-hit" [class.solo]="p.trees.length === 0">
-        <strong>Allergiezone</strong> {{ p.zones[0].genusDe }}
-        &middot; {{ fmt(p.zones[0].treeCount) }} B&auml;ume
-        &middot; Radius {{ p.zones[0].radiusM }} m
+        <strong>Allergiezone</strong> {{ z.genusDe }}
+        &middot; {{ fmt(z.treeCount) }} B&auml;ume
+        &middot; Radius {{ z.radiusM }} m
       </div>
+    }
+    @if (p.otherZones.count > 0) {
+      <div class="zone-more">{{ otherZonesLabel(p.otherZones) }}</div>
     }
   }
 </div>
