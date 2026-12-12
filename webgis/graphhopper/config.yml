@@ -10,12 +10,11 @@ graphhopper:
 
   # GraphHopper 11 sortiert den Graph nach dem Import (schnellere Abfragen). Der
   # Schritt stürzt ab, wenn in der OSM-Datei Knoten fehlen, auf die Wege verweisen
-  # ("Index -1 out of bounds" in sortEdges, GraphHopper-Issue #3409, behoben erst
-  # für 12.0). Unsere Insel hat solche Lücken: `osmium extract -s simple` liefert an
-  # den Rändern der Stadt-Ausschnitte unvollständige Wege. Ohne Sortierung verhält
-  # sich der Graph wie unter GraphHopper 10. Wieder einschalten, sobald die Insel
-  # mit vollständigen Wegen gebaut wird ODER GraphHopper 12 da ist.
-  graph.sort: false
+  # ("Index -1 out of bounds" in sortEdges, GraphHopper-Issue #3409). Deshalb
+  # schneidet der graph-builder die Insel mit vollständigen Wegen (`osmium extract
+  # -s complete_ways`, 0 fehlende Knoten) — mit der früheren Strategie `simple`
+  # darf dieser Schalter NICHT an sein (dann wieder `false`, wie Dez. 2026 nötig).
+  graph.sort: true
 
   graph.encoded_values: foot_access, foot_average_speed, foot_priority, bike_access, bike_average_speed, bike_priority, road_class, road_environment, surface, max_speed
 

@@ -20,13 +20,13 @@ locally (`docs/data/`), the geocoder even reads straight from there.
 
 | # | Container | Origin | Role |
 |---|---|---|---|
-| 1 | **postgis** | Off-the-shelf `postgis/postgis:17-3.5` | Spatial database — PostgreSQL + geo (`trees`, `allergy_zones`) |
+| 1 | **postgis** | Off-the-shelf `postgis/postgis:18-3.7` | Spatial database — PostgreSQL + geo (`trees`, `allergy_zones`) |
 | 2 | **geoserver** | Off-the-shelf `docker.osgeo.org/geoserver:3.0.2` | OGC services (WMS 1.3.0, WFS 2.0, OGC API Features, vector tiles) on PostGIS |
 | 3 | **loader** | Self-built: `maven:3.10-eclipse-temurin-25` → `eclipse-temurin:25-jre` | Catalog → signature check → PostGIS import → GeoServer provisioning |
 | 4 | **web** | Self-built: `node:26.15-alpine` → `nginx:1.30-alpine` | Angular UI (OpenLayers **and** MapLibre) + same-origin reverse proxy |
-| 5 | **graph-builder** | Self-built: `debian:bookworm-slim` + osmium-tool/jq/curl | One-shot job: country PBFs → `island.osm.pbf` |
-| 6 | **graphhopper** | Self-built: `eclipse-temurin:21-jre` + GH web JAR from GitHub release | Routing engine (foot + bike, flexible mode) |
-| 7 | **photon** | Self-built: `eclipse-temurin:21-jre` + Photon JAR from GitHub release | Geocoder (address/place search), local |
+| 5 | **graph-builder** | Self-built: `debian:trixie-slim` + osmium-tool/jq/curl | One-shot job: country PBFs → `island.osm.pbf` |
+| 6 | **graphhopper** | Self-built: `eclipse-temurin:25-jre` + GH web JAR from GitHub release | Routing engine (foot + bike, flexible mode) |
+| 7 | **photon** | Self-built: `eclipse-temurin:25-jre` + Photon JAR from GitHub release | Geocoder (address/place search), local |
 
 **Two images are pulled ready-made** (1, 2). **Five you build yourself** — but "build
 yourself" only means: Compose runs the Dockerfile, which in turn downloads everything
@@ -58,7 +58,7 @@ webgis/
    **six named volumes**:
    ```yaml
    volumes:
-     pgdata:        # PostGIS database
+     pgdata18:      # PostGIS database
      gsdata:        # GeoServer config
      osmcache:      # cached country PBFs (large, persistent)
      routingdata:   # island.osm.pbf + GraphHopper graph cache
@@ -85,8 +85,8 @@ webgis/
    # GH_VERSION=11.1              # set only to deviate from the Compose default
    GRAPHHOPPER_PORT=8989
    BBOX_MARGIN_DEG=0.03
-   EXTRACT_BATCH=1                # cities per osmium run (~1.5 GB RAM/city)
-   # PHOTON_VERSION=1.2.1         # set only to deviate from the Compose default
+   EXTRACT_BATCH=1                # cities per osmium run (~4 GB RAM/city)
+   # PHOTON_VERSION=1.3.0         # set only to deviate from the Compose default
    PHOTON_PORT=2322
    PHOTON_IMPORT_JAVA_OPTS=-Xmx4g # heap for the index import (31 cities ≈ 20 GB raw)
    PHOTON_JAVA_OPTS=-Xmx1g
@@ -201,10 +201,11 @@ Both must return over 8082 what phase 2 returned over 8081 — then nginx proxie
 **Build — two containers in sequence.**
 - `graph-builder` (Debian + osmium-tool/jq/curl): one-shot. Downloads the DE/AT/CH country
   PBFs from Geofabrik (mirror cascade on outage), cuts each city's catalog bbox
-  (+ `BBOX_MARGIN_DEG`) and merges everything into `island.osm.pbf`. **`EXTRACT_BATCH=1`**
-  is mandatory on normal VMs (osmium keeps ~1.5 GB per city in a batch → otherwise OOM/exit 137).
+  (+ `BBOX_MARGIN_DEG`) with **complete ways** (`osmium extract -s complete_ways`) and merges
+  everything into `island.osm.pbf`. **`EXTRACT_BATCH=1`** is mandatory on normal VMs (osmium
+  keeps about 4 GB per city in a batch → otherwise OOM/exit 137).
   An `island.marker` makes the job idempotent.
-- `graphhopper` (JRE 21 + web JAR from the GitHub release, version via `GH_VERSION`): builds
+- `graphhopper` (JRE 25 + web JAR from the GitHub release, version via `GH_VERSION`): builds
   the graph from the island PBF (cached in the volume), profiles `foot`/`bike`, **flexible
   mode** (no CH preprocessing → a custom model per request). **No fork.**
 
@@ -227,7 +228,7 @@ curl -s -X POST http://localhost:8082/graphhopper/route -H 'Content-Type: applic
 
 **Goal:** address/place search locally, without 11 GB country indexes.
 
-**Build.** `photon` (JRE 21 + Photon JAR from the GitHub release, version via
+**Build.** `photon` (JRE 25 + Photon JAR from the GitHub release, version via
 `PHOTON_VERSION`). On first start the entrypoint imports the per-city geocoder slices
 (`CITY_FILTER`-aware), **deduplicates the margin overlaps** (Photon otherwise rejects
 duplicate `place_id`s with HTTP 409 and aborts the whole import) and merges them into

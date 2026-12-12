@@ -42,7 +42,15 @@ final class GeoServerProvisioner {
                 (cfg.geoserverUser() + ":" + cfg.geoserverPassword()).getBytes(StandardCharsets.UTF_8));
     }
 
-    void provision() throws IOException, InterruptedException {
+    /** Kachel-Layer (GeoWebCache): Bäume, Zonen und die Generalisierungs-Stufen. */
+    private static final List<String> TILE_LAYERS = List.of("trees", "allergy_zones", "city_points",
+            "tree_cells_z8", "tree_cells_z11", "tree_cells_z13");
+
+    /**
+     * @param dataChanged ob dieser Lauf mindestens eine Stadt neu importiert hat —
+     *                    nur dann wird der Kachel-Cache geleert (siehe {@link #truncateTiles}).
+     */
+    void provision(boolean dataChanged) throws IOException, InterruptedException {
         waitUntilReady();
 
         restrictWfsToReadOnly();
@@ -77,9 +85,14 @@ final class GeoServerProvisioner {
         setDefaultStyle("trees", "baumradar_trees");
         setDefaultStyle("allergy_zones", "baumradar_zones");
 
-        for (String layer : List.of("trees", "allergy_zones", "city_points",
-                "tree_cells_z8", "tree_cells_z11", "tree_cells_z13")) {
+        for (String layer : TILE_LAYERS) {
             ensureMvtTileLayer(layer);
+        }
+        if (dataChanged) {
+            for (String layer : TILE_LAYERS) {
+                truncateTiles(layer);
+            }
+            System.out.println("  [geoserver] Kachel-Cache geleert (" + TILE_LAYERS.size() + " Layer) — Daten haben sich geändert");
         }
 
         System.out.println("  [geoserver] Provisionierung abgeschlossen");
@@ -181,6 +194,21 @@ final class GeoServerProvisioner {
         send(request("/gwc/rest/layers/" + name + ".xml")
                 .header("Content-Type", "application/xml")
                 .PUT(HttpRequest.BodyPublishers.ofString(body)).build(), 200);
+    }
+
+    /**
+     * Wirft alle gespeicherten Kacheln eines Layers weg. GeoWebCache hebt fertige
+     * Kacheln unbegrenzt auf und erfährt von einem Import in die Datenbank nichts:
+     * Ohne diesen Schritt zeigt die Browser-Ansicht (Vektorkacheln) nach einem
+     * Daten-Update weiter den alten Stand, während die Server-Ansicht schon den
+     * neuen zeichnet. Gemessen am 12.12.2026: Die Kachel der Stadtpunkte blieb nach
+     * dem Import von 29 weiteren Städten bei 126 Bytes (2 Städte) statt 1.519 Bytes.
+     */
+    private void truncateTiles(String layer) throws IOException, InterruptedException {
+        String body = "<truncateLayer><layerName>" + WORKSPACE + ":" + layer + "</layerName></truncateLayer>";
+        send(request("/gwc/rest/masstruncate")
+                .header("Content-Type", "text/xml")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build(), 200);
     }
 
     private void setDefaultStyle(String layer, String style) throws IOException, InterruptedException {

@@ -1,7 +1,8 @@
-# Baut den "Insel"-Graph: extrahiert die 19 Stadt-BBoxen aus den Länder-PBFs
-# und merged sie zu einem kleinen PBF für GraphHopper. Nur JDK-freie Bordmittel:
-# osmium-tool (Extract/Merge), jq (Katalog lesen), curl (PBFs laden).
-FROM debian:bookworm-slim
+# Baut den "Insel"-Graph: extrahiert die Stadt-BBoxen des Katalogs aus den
+# Länder-PBFs und merged sie zu einem kleinen PBF für GraphHopper. Nur JDK-freie
+# Bordmittel: osmium-tool (Extract/Merge), jq (Katalog lesen), curl (PBFs laden).
+# Debian 13 bringt osmium-tool 1.18 und jq 1.7 mit.
+FROM debian:trixie-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends osmium-tool jq curl ca-certificates \

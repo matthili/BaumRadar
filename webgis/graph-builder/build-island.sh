@@ -6,6 +6,13 @@ set -euo pipefail
 
 CATALOG_URL="${CATALOG_URL:?CATALOG_URL fehlt}"
 MARGIN="${BBOX_MARGIN_DEG:-0.03}"     # Grad Puffer je Seite, damit Rand-Routen gehen
+# Schnitt-Strategie von osmium. `complete_ways` nimmt zu jedem Weg, der in den
+# Ausschnitt ragt, ALLE seine Knoten mit — auch die außerhalb. `simple` schneidet
+# stumpf an der BBox ab und hinterlässt Wege, die auf fehlende Knoten zeigen
+# (gemessen an 5 Schweizer Städten: 33.741 fehlende Knoten, mit complete_ways 0).
+# Genau daran stürzt GraphHopper 11 beim Sortieren des Graphs ab (Issue #3409),
+# und GraphHopper 12 soll solche Dateien gar nicht mehr annehmen.
+STRATEGY="complete_ways"
 CITY_FILTER="${CITY_FILTER:-}"        # kommagetrennt; leer = alle Städte
 OUT="/data/island.osm.pbf"
 mkdir -p /osm /data
@@ -84,7 +91,9 @@ CAT="$(curl -fsSL "$CATALOG_URL")"
 # erneute Starts kosten Sekunden statt einer kompletten Extraktion, und GraphHoppers
 # Graph-Cache bleibt gültig, weil die Insel unangetastet bleibt.
 declare -A EXMAP NMAP
-SPEC="margin=$MARGIN"
+# Die Strategie gehört in den Bauplan: Eine Insel, die noch mit `simple` geschnitten
+# wurde, gilt damit als veraltet und wird beim nächsten Start neu gebaut.
+SPEC="margin=$MARGIN|strategy=$STRATEGY"
 for COUNTRY in Deutschland Österreich Schweiz; do
   # osmium-Extract-Config aus den Katalog-BBoxen. Katalog-BBox = [minLat,minLon,maxLat,maxLon];
   # osmium erwartet bbox = [left,bottom,right,top] = [minLon,minLat,maxLon,maxLat] (+ Puffer).
@@ -125,12 +134,12 @@ for COUNTRY in Deutschland Österreich Schweiz; do
     echo "$COUNTRY: nutze gecachtes ${PBF[$COUNTRY]}"
   fi
 
-  # RAM-schonend in Batches extrahieren: osmium hält pro Extrakt eine Bitmap über
-  # den GLOBALEN Node-ID-Raum (~1,5 GB — unabhängig von der Stadtgröße!). 12 Städte
-  # in einem Lauf ≈ 18 GB → OOM-Kill (exit 137) auf normalen Docker-VMs. Default 1
-  # (gemessen: läuft ab ~3 GB VM-RAM); auf großen Maschinen per EXTRACT_BATCH erhöhen
-  # (~1,5 GB je Stadt im Batch). Die Randeffekte der "simple"-Strategie fängt der
-  # ohnehin vorhandene BBox-Rand (BBOX_MARGIN_DEG) ab.
+  # RAM-schonend in Batches extrahieren: osmium hält pro Extrakt Bitmaps über den
+  # GLOBALEN Node-ID-Raum — unabhängig von der Stadtgröße. Gemessen mit osmium 1.18
+  # an der Deutschland-Datei (12.12.2026): `complete_ways` braucht rund 4,1 GB je
+  # Stadt im Lauf (Berlin wie das kleine Issum), vier Städte zusammen 15,3 GB.
+  # Zu viele Städte in einem Lauf → OOM-Kill (exit 137). Default 1 (braucht eine
+  # Docker-VM mit gut 5 GB RAM); auf großen Maschinen per EXTRACT_BATCH erhöhen.
   BATCH="${EXTRACT_BATCH:-1}"
   i=0
   while [ "$i" -lt "$N" ]; do
@@ -140,7 +149,7 @@ for COUNTRY in Deutschland Österreich Schweiz; do
     upper=$(( i + BATCH > N ? N : i + BATCH ))
     echo "$COUNTRY: extrahiere Stadt-BBox $((i+1))–$upper von $N …"
     status "schneidet Stadt-Ausschnitte" "$COUNTRY $((i+1))-$upper/$N"
-    osmium extract -s simple -c "$CFG" --overwrite "${PBF[$COUNTRY]}"
+    osmium extract -s "$STRATEGY" -c "$CFG" --overwrite "${PBF[$COUNTRY]}"
     rm -f "$CFG"
     i=$(( i + BATCH ))
   done

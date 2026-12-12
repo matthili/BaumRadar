@@ -33,7 +33,7 @@ class PostGisIT {
 
     @Container
     static final PostgreSQLContainer POSTGIS = new PostgreSQLContainer(
-            DockerImageName.parse("postgis/postgis:17-3.5").asCompatibleSubstituteFor("postgres"))
+            DockerImageName.parse("postgis/postgis:18-3.7").asCompatibleSubstituteFor("postgres"))
             .withDatabaseName("baumradar")
             .withUsername("baumradar")
             .withPassword("baumradar");

@@ -1,7 +1,7 @@
 # Dünnes GraphHopper-Image: offizielles Web-Fat-JAR aus dem GitHub-Release +
 # unsere Config. Kein Fork — die Zonen-Vermeidung kommt als Custom-Model pro
 # Anfrage vom Client. Version über Build-Arg pinnbar.
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 # Ab 11.1 Pflicht: 3.0 bis 11.0 führen über custom_model fremden Java-Code aus
 # (GHSA-mg8w-mq9r-f9c6). Maßgeblich ist der Default in docker-compose.yml;

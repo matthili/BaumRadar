@@ -22,17 +22,20 @@ if [ -d "$CACHE" ] && [ "$PBF" -nt "$CACHE" ]; then
   rm -rf "$CACHE"
 fi
 
-# Graph neu bauen, wenn er von einer ANDEREN GraphHopper-Version stammt: das
-# Cache-Format wechselt zwischen Hauptversionen, ein alter Cache ließe den
-# Dienst beim Start scheitern. Ein Cache ohne Stempel (vor dieser Prüfung
-# gebaut) gilt als fremd. Der Stempel liegt NEBEN dem Cache-Ordner, damit
-# GraphHopper in seinem Verzeichnis nichts Unbekanntes vorfindet.
+# Graph neu bauen, wenn er von einer ANDEREN GraphHopper-Version oder mit einer
+# ANDEREN Konfiguration gebaut wurde: Das Cache-Format wechselt zwischen
+# Hauptversionen, und Einstellungen wie Profile, Kanten-Werte oder die Sortierung
+# stecken im gebauten Graph — ein unpassender Cache ließe den Dienst beim Start
+# scheitern oder (Sortierung) stillschweigend im alten Zustand weiterlaufen. Ein
+# Cache ohne passenden Stempel gilt als fremd. Der Stempel liegt NEBEN dem
+# Cache-Ordner, damit GraphHopper in seinem Verzeichnis nichts Unbekanntes vorfindet.
 STAMP=/data/graph-cache.version
-if [ -d "$CACHE" ] && [ "$(cat "$STAMP" 2>/dev/null || true)" != "${GH_VERSION:-unbekannt}" ]; then
-  echo "Graph-Cache stammt nicht von GraphHopper ${GH_VERSION:-unbekannt} — verwerfe den Cache."
+BUILT_WITH="${GH_VERSION:-unbekannt}|$(md5sum < config.yml | cut -c1-12)"
+if [ -d "$CACHE" ] && [ "$(cat "$STAMP" 2>/dev/null || true)" != "$BUILT_WITH" ]; then
+  echo "Graph-Cache passt nicht zu GraphHopper ${GH_VERSION:-unbekannt} mit dieser Konfiguration — verwerfe den Cache."
   rm -rf "$CACHE"
 fi
-printf '%s' "${GH_VERSION:-unbekannt}" > "$STAMP"
+printf '%s' "$BUILT_WITH" > "$STAMP"
 
 # Absturz-Bremse: `restart: unless-stopped` würde einen abstürzenden Graph-Bau
 # ENDLOS wiederholen (so geschehen beim Wechsel auf 11.1: 42 Runden Import, bis

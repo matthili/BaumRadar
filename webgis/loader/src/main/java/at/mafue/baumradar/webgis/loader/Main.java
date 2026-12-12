@@ -95,7 +95,7 @@ public final class Main {
         if (cfg.skipGeoserver()) {
             System.out.println("  GeoServer-Provisionierung übersprungen (SKIP_GEOSERVER=true)");
         } else {
-            new GeoServerProvisioner(cfg).provision();
+            new GeoServerProvisioner(cfg).provision(imported > 0);
         }
 
         // Teilfehler sichtbar machen: Exit-Code 1, wenn mindestens eine Stadt scheiterte.

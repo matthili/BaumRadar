@@ -13,7 +13,11 @@ x-logging: &default-logging
 services:
   # Räumliche Datenbank: Bäume (Punkte) + Allergiezonen (gebufferte Polygone)
   postgis:
-    image: postgis/postgis:17-3.5
+    # PostgreSQL 18 + PostGIS 3.7. Ein Hauptversionswechsel braucht ein NEUES Volume
+    # (siehe unten bei `volumes`): PostgreSQL startet nicht auf dem Datenordner einer
+    # anderen Hauptversion — und die Datenbank ist ohnehin vollständig aus den
+    # signierten Stadtdateien wiederherstellbar (der Loader importiert neu).
+    image: postgis/postgis:18-3.7
     container_name: baumradar-postgis
     logging: *default-logging
     # Nach Host-Reboot/Absturz von selbst wiederkommen; nur `--down`/`docker stop`
@@ -28,7 +32,11 @@ services:
       # Für bewussten LAN-Zugriff BIND_HOST=0.0.0.0 in .env setzen.
       - "${BIND_HOST:-127.0.0.1}:${PG_PORT:-5433}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # Ab PostgreSQL 18 liegt der Datenordner versionsbezogen unter
+      # /var/lib/postgresql/18/docker; eingehängt wird deshalb das Elternverzeichnis.
+      # Mit dem alten Pfad (…/data) landeten die Daten unbemerkt in einem anonymen
+      # Volume und wären beim nächsten `docker compose down` + `up` scheinbar weg.
+      - pgdata18:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-baumradar} -d ${PG_DB:-baumradar}"]
       interval: 5s
@@ -128,8 +136,8 @@ services:
       CATALOG_URL: ${CATALOG_URL:-https://raw.githubusercontent.com/matthili/BaumRadar/master/docs/data/catalog.json}
       CITY_FILTER: ${CITY_FILTER:-}
       BBOX_MARGIN_DEG: ${BBOX_MARGIN_DEG:-0.03}
-      # Städte je osmium-Lauf: osmium braucht ~1,5 GB RAM je Stadt im Batch
-      # (globale ID-Bitmap). 1 = läuft ab ~3 GB Docker-VM; größer = schneller.
+      # Städte je osmium-Lauf: osmium braucht rund 4 GB RAM je Stadt im Batch
+      # (Bitmaps über alle Knoten-IDs). 1 = läuft ab gut 5 GB Docker-VM; größer = schneller.
       EXTRACT_BATCH: ${EXTRACT_BATCH:-1}
     volumes:
       - osmcache:/osm
@@ -168,7 +176,7 @@ services:
     build:
       context: ./photon
       args:
-        PHOTON_VERSION: ${PHOTON_VERSION:-1.2.1}
+        PHOTON_VERSION: ${PHOTON_VERSION:-1.3.0}
     container_name: baumradar-photon
     logging: *default-logging
     profiles: ["geocoding"]
@@ -190,7 +198,10 @@ services:
     restart: unless-stopped
 
 volumes:
-  pgdata:
+  # Der Name trägt die PostgreSQL-Hauptversion: Beim nächsten Hauptversionswechsel
+  # entsteht ein neues Volume, das alte bleibt als Rückfahrkarte stehen, bis der
+  # neue Stand geprüft ist (danach von Hand entfernen: docker volume rm …).
+  pgdata18:
   gsdata:
   osmcache:
   routingdata:

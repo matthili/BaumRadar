@@ -208,7 +208,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
 | `CATALOG_URL` | GitHub Pages | Quelle des Stadtkatalogs |
 | `GH_VERSION` / `GRAPHHOPPER_PORT` / `GH_JAVA_OPTS` | `11.1` / `8989` / `-Xmx2g` | GraphHopper (Profil `routing`). Version nur setzen, um vom Compose-Default abzuweichen; **nie unter 11.1** (Sicherheitslücke bis 11.0) |
 | `BBOX_MARGIN_DEG` | `0.03` | Rand um Stadt-BBoxen beim Insel-Graph |
-| `PHOTON_VERSION` / `PHOTON_PORT` | `1.2.1` / `2322` | Photon-Geocoder (Profil `geocoding`) |
+| `PHOTON_VERSION` / `PHOTON_PORT` | `1.3.0` / `2322` | Photon-Geocoder (Profil `geocoding`). Ein Wechsel auf eine **ältere** Version baut den Suchindex neu — ein von der neueren Version geöffneter Index lässt sich nicht zurückstufen |
 | `PHOTON_IMPORT_JAVA_OPTS` | `-Xmx4g` | Heap für den **einmaligen** Index-Import — bei allen 31 Städten (~20 GB Rohdaten) ggf. auf `-Xmx6g`/`-Xmx8g` erhöhen, wenn der Import abstürzt |
 | `PHOTON_JAVA_OPTS` | `-Xmx1g` | Heap des laufenden Suchdienstes |
 
