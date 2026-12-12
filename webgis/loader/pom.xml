@@ -22,7 +22,11 @@
     <maven.compiler.release>25</maven.compiler.release>
     <jackson.version>2.17.2</jackson.version>
     <junit.version>5.10.2</junit.version>
-    <testcontainers.version>1.19.8</testcontainers.version>
+    <testcontainers.version>2.0.5</testcontainers.version>
+    <!-- Welche JUnit-Tags der normale Testlauf auslässt. Das Profil "it" überschreibt
+         den Wert mit einem Tag, den es nicht gibt — ein LEERES excludedGroups im Profil
+         hebt den Ausschluss nämlich nicht auf (so lief PostGisIT jahrelang nie). -->
+    <excluded.test.groups>it</excluded.test.groups>
   </properties>
 
   <dependencies>
@@ -30,14 +34,14 @@
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
-      <version>42.7.4</version>
+      <version>42.7.15</version>
     </dependency>
 
     <!-- Lesen der heruntergeladenen Stadt-SQLite-Dateien (gleiche Lib wie im data-processor) -->
     <dependency>
       <groupId>org.xerial</groupId>
       <artifactId>sqlite-jdbc</artifactId>
-      <version>3.45.1.0</version>
+      <version>3.55.0.0</version>
     </dependency>
 
     <!-- catalog.json -> Records (Ed25519 und HTTP kommen JDK-nativ, keine weiteren Deps) -->
@@ -66,13 +70,13 @@
     <!-- Integrationstest gegen echtes PostGIS (Profil "it", braucht Docker) -->
     <dependency>
       <groupId>org.testcontainers</groupId>
-      <artifactId>postgresql</artifactId>
+      <artifactId>testcontainers-postgresql</artifactId>
       <version>${testcontainers.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.testcontainers</groupId>
-      <artifactId>junit-jupiter</artifactId>
+      <artifactId>testcontainers-junit-jupiter</artifactId>
       <version>${testcontainers.version}</version>
       <scope>test</scope>
     </dependency>
@@ -84,16 +88,22 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.13.0</version>
+        <version>3.16.0</version>
       </plugin>
 
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.2.5</version>
+        <version>3.6.1</version>
         <configuration>
           <!-- Integrationstests (Tag "it") laufen nur im Profil -Pit -->
-          <excludedGroups>it</excludedGroups>
+          <excludedGroups>${excluded.test.groups}</excludedGroups>
+          <!-- Surefire findet ab Werk nur *Test-Klassen; ohne diese Zeilen wird
+               PostGisIT gar nicht erst gesehen, egal was das Profil sagt. -->
+          <includes>
+            <include>**/*Test.java</include>
+            <include>**/*IT.java</include>
+          </includes>
         </configuration>
       </plugin>
 
@@ -101,7 +111,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>3.5.2</version>
+        <version>3.6.2</version>
         <executions>
           <execution>
             <phase>package</phase>
@@ -134,18 +144,9 @@
     <!-- mvn test -Pit  ->  inkl. Testcontainers-Integrationstest (braucht Docker) -->
     <profile>
       <id>it</id>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.2.5</version>
-            <configuration>
-              <excludedGroups/>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
+      <properties>
+        <excluded.test.groups>kein-tag-ausgeschlossen</excluded.test.groups>
+      </properties>
     </profile>
   </profiles>
 </project>

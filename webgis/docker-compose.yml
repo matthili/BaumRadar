@@ -42,7 +42,7 @@ services:
     # 3.1-SNAPSHOT), nicht "neuestes Patch-Release" — dafür gäbe es "3.0-latest".
     # 3.x bringt Tomcat 11/Jakarta EE und JDK 21 im Image mit; der Datenordner
     # aus 2.28 wird beim ersten Start in Ruhe übernommen.
-    image: docker.osgeo.org/geoserver:${GEOSERVER_VERSION:-3.0.0}
+    image: docker.osgeo.org/geoserver:${GEOSERVER_VERSION:-3.0.2}
     container_name: baumradar-geoserver
     logging: *default-logging
     restart: unless-stopped

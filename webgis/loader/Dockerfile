@@ -1,5 +1,5 @@
 # Multi-Stage: Maven baut, das Runtime-Image bleibt schlank (JRE 25).
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM maven:3.10-eclipse-temurin-25 AS build
 WORKDIR /build
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline

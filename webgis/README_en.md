@@ -195,7 +195,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
 | `PG_PORT` | `5433` | host port for PostGIS (container: 5432) |
 | `GEOSERVER_PORT` | `8081` | host port for GeoServer |
 | `GEOSERVER_USER` / `GEOSERVER_PASSWORD` | `admin` / script: random | GeoServer admin |
-| `GEOSERVER_VERSION` | `3.0.0` | image tag. **Careful:** `3.0.x`/`3.1.x` are *nightly snapshots* in the OSGeo registry, not releases — `3.0-latest` follows patch releases automatically, `2.28.4` is the last 2.x line |
+| `GEOSERVER_VERSION` | `3.0.2` | image tag. **Careful:** `3.0.x`/`3.1.x` are *nightly snapshots* in the OSGeo registry, not releases — `3.0-latest` follows patch releases automatically, `2.28.4` is the last 2.x line |
 | `BIND_HOST` | `127.0.0.1` | bind address of the internal services (`0.0.0.0` = LAN) |
 | `WEB_PORT` | `8082` | host port of the web client |
 | `CITY_FILTER` | *(empty = all)* | comma-separated city IDs, e.g. `wien,linz` — applies to loader, routing **and** geocoder |
@@ -212,7 +212,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
 
 ```powershell
 docker run --rm -v "${PWD}\loader:/src" -w /src -v baumradar-m2:/root/.m2 `
-  maven:3.9-eclipse-temurin-25 mvn test
+  maven:3.10-eclipse-temurin-25 mvn test
 ```
 
 **Web client** — Angular 22 (standalone + signals, zoneless); OpenLayers **and**
@@ -233,12 +233,18 @@ docker run --rm -v "${PWD}\client:/src:ro" node:24.18-alpine `
   sh -c "mkdir /app && cd /app && cp -r /src/package.json /src/package-lock.json /src/angular.json /src/tsconfig*.json /src/src /src/public . && npm ci --silent && npm test -- --watch=false"
 ```
 
-Integration test against real PostGIS (Testcontainers, needs a local Docker socket,
-so best with a locally installed Maven/JDK 25):
+Integration test against a real PostGIS (Testcontainers starts a PostGIS container itself,
+so it needs the Docker socket):
 
 ```powershell
-mvn test -Pit
+docker run --rm -v "${PWD}\loader:/build" -w /build `
+  -v /var/run/docker.sock:/var/run/docker.sock `
+  -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal `
+  maven:3.10-eclipse-temurin-25 mvn test -Pit
 ```
+
+Expected: 13 tests, including `PostGisIT`. Without `-Pit` there are 12 — the integration
+test is then excluded.
 
 ## Phase status
 

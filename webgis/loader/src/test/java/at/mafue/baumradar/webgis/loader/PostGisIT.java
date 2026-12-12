@@ -3,7 +3,7 @@ package at.mafue.baumradar.webgis.loader;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PostGisIT {
 
     @Container
-    static final PostgreSQLContainer<?> POSTGIS = new PostgreSQLContainer<>(
+    static final PostgreSQLContainer POSTGIS = new PostgreSQLContainer(
             DockerImageName.parse("postgis/postgis:17-3.5").asCompatibleSubstituteFor("postgres"))
             .withDatabaseName("baumradar")
             .withUsername("baumradar")
@@ -79,7 +79,10 @@ class PostGisIT {
                 new double[]{48.1, 16.3, 48.3, 16.4},
                 "unused", "unused", null, "v1");
 
-        int[] counts = pg.importCity(city, miniSqlite());
+        // EINE Testdatenbank für beide Importe: ein zweiter miniSqlite()-Aufruf würde im
+        // selben Temp-Ordner auf die schon angelegten Tabellen stoßen.
+        Path sqlite = miniSqlite();
+        int[] counts = pg.importCity(city, sqlite);
         assertEquals(3, counts[0]);
         assertEquals(1, counts[1]);
 
@@ -111,8 +114,16 @@ class PostGisIT {
         // Re-Import mit neuer Version ersetzt sauber (keine Duplikate durch PK).
         Catalog.City v2 = new Catalog.City("testort", "Testort", "Österreich",
                 new double[]{48.1, 16.3, 48.3, 16.4}, "unused", "unused", null, "v2");
-        int[] counts2 = pg.importCity(v2, miniSqlite());
+        int[] counts2 = pg.importCity(v2, sqlite);
         assertEquals(3, counts2[0]);
         assertFalse(pg.fetchImportState().get("testort").equals("v1"));
+
+        // Abgeleitete Tabellen: Statistik und Generalisierung laufen als reines SQL in
+        // PostGIS — genau die Stellen, die ein Datenbank-Versionswechsel treffen kann.
+        assertEquals(3, pg.refreshGenusStats(), "drei Gattungen");
+        assertEquals(3, pg.refreshGenusStatsCity());
+        assertTrue(pg.refreshSpeciesStats() >= 2, "mindestens zwei benannte Arten");
+        assertTrue(pg.refreshTreeCells() >= 3, "je Zoom-Band mindestens eine Zelle");
+        assertEquals(1, pg.refreshCityPoints(java.util.List.of(v2)));
     }
 }
