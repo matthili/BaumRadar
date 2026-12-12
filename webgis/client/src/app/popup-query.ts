@@ -1,6 +1,6 @@
 import { GeoServerService } from './geoserver.service';
 import { PopupData } from './models';
-import { PICK_RADIUS_PX, TreeCandidate, ZoneCandidate, buildPopup, nearestTrees } from './popup-pick';
+import { PICK_RADIUS_PX, TREE_PICK_MAX_RESOLUTION, TreeCandidate, ZoneCandidate, buildPopup, nearestTrees } from './popup-pick';
 
 /**
  * Klick-Abfrage für die Karten-Sprechblase — derselbe Weg für beide Karten-Motoren.
@@ -12,8 +12,9 @@ import { PICK_RADIUS_PX, TreeCandidate, ZoneCandidate, buildPopup, nearestTrees 
  * 23. Soll das Popup auf jeder Zoomstufe und in beiden Ansichten dasselbe zeigen,
  * muss die Antwort aus den exakten Daten kommen.
  *
- * Zwei Anfragen pro Klick: WMS GetFeatureInfo für alle Bäume im Fangradius (daraus
- * der nächste), dann WFS für alle Zonen, die den Standort dieses Baums enthalten.
+ * Zwei WFS-Anfragen pro Klick: alle Bäume im Fangkasten (daraus der nächste), dann
+ * alle Zonen, die den Standort dieses Baums enthalten. Weiter herausgezoomt als
+ * {@link TREE_PICK_MAX_RESOLUTION} entfällt die Baum-Anfrage.
  */
 
 /** Halber Erdumfang in EPSG:3857 (Meter am Äquator). */
@@ -68,9 +69,9 @@ async function fetchFeatures(url: string): Promise<GeoJsonFeature[]> {
 export async function queryPopup(q: PickQuery, load: FetchFeatures = fetchFeatures): Promise<PickResult> {
   try {
     let trees: TreeCandidate[] = [];
-    if (q.trees) {
-      // GeoServer liefert die Lage im Koordinatensystem der Anfrage (EPSG:3857); der
-      // Fangradius kommt über die Auflösung in dieselbe Einheit.
+    if (q.trees && q.resolution <= TREE_PICK_MAX_RESOLUTION) {
+      // Die Lage kommt in EPSG:3857 zurück (srsName der Anfrage); der Fangradius
+      // kommt über die Auflösung in dieselbe Einheit.
       const candidates = (await load(GeoServerService.treesNearUrl(q.x, q.y, q.resolution, q.cql))).flatMap(
         (f): TreeCandidate[] => {
           const xy = f.geometry?.type === 'Point' ? (f.geometry.coordinates as number[]) : undefined;

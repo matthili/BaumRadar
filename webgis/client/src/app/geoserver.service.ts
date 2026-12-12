@@ -126,33 +126,31 @@ export class GeoServerService {
   }
 
   /**
-   * WMS-GetFeatureInfo-Adresse für „alle Bäume im Fangradius um diesen Punkt" (Punkt
-   * und Auflösung in EPSG:3857). Angefragt wird ein 101×101-Pixel-Fenster um den
-   * Klick mit der Auflösung der Karte — so gelten dieselben Maßstabsregeln des Stils
-   * wie im sichtbaren Kartenbild, und der Fangradius (`BUFFER`) zählt in Bildschirm-
-   * Pixeln. `propertyName` hält die Antwort klein; die Lage (`geom`) muss dabei sein.
+   * WFS-Adresse für „alle Bäume im Fangkasten um diesen Punkt" (Punkt und Auflösung
+   * in EPSG:3857; der Kasten hat den Fangradius als halbe Kantenlänge, auf den Kreis
+   * schneidet der Aufrufer zu).
+   *
+   * Bewusst WFS und nicht WMS GetFeatureInfo: GetFeatureInfo liefert die Baumlage je
+   * nach Maßstab gerundet (gemessen 12.12.2026: derselbe Wiener Baum lag bei Zoom
+   * 14–16 um 0,38 m neben seiner Lage bei Zoom 17–19). Die Zonen werden am Standort
+   * des Baums gesucht — eine zoomabhängige Lage ergäbe am Zonenrand zoomabhängige
+   * Antworten. `srsName=EPSG:3857` hält die Ausgabe exakt: Die vier Nachkommastellen
+   * der GeoJSON-Ausgabe sind dort Zehntelmillimeter, in Grad wären es elf Meter.
    */
   static treesNearUrl(x: number, y: number, resolution: number, activeCql: string): string {
-    const half = 50.5 * resolution;
+    const r = PICK_RADIUS_PX * resolution;
+    const box = `BBOX(geom, ${x - r}, ${y - r}, ${x + r}, ${y + r}, 'EPSG:3857')`;
     const params = new URLSearchParams({
-      SERVICE: 'WMS',
-      VERSION: '1.3.0',
-      REQUEST: 'GetFeatureInfo',
-      LAYERS: 'baumradar:trees',
-      QUERY_LAYERS: 'baumradar:trees',
-      CRS: 'EPSG:3857',
-      BBOX: [x - half, y - half, x + half, y + half].join(','),
-      WIDTH: '101',
-      HEIGHT: '101',
-      I: '50',
-      J: '50',
-      INFO_FORMAT: 'application/json',
-      FEATURE_COUNT: String(PICK_MAX_FEATURES),
-      BUFFER: String(PICK_RADIUS_PX),
-      propertyName: 'id,city_id,genus_de,genus_en,species_de,species_en,geom',
-      CQL_FILTER: activeCql || 'INCLUDE',
+      service: 'WFS',
+      version: '1.0.0',
+      request: 'GetFeature',
+      typeName: 'baumradar:trees',
+      outputFormat: 'application/json',
+      srsName: 'EPSG:3857',
+      maxFeatures: String(PICK_MAX_FEATURES),
+      cql_filter: activeCql && activeCql !== 'INCLUDE' ? `${box} AND (${activeCql})` : box,
     });
-    return `${GeoServerService.WMS_URL}?${params}`;
+    return `${GeoServerService.WFS_URL}?${params}`;
   }
 
   /**

@@ -33,7 +33,7 @@ export interface SpeciesStat {
   treeCount: number;
 }
 
-/** Baum im Popup (Server-Ansicht: WMS GetFeatureInfo, Browser-Ansicht: Vektorkachel). */
+/** Baum im Popup (für beide Ansichten per WFS abgefragt, siehe popup-query.ts). */
 export interface TreeHit {
   genusDe: string;
   genusEn: string | null;
@@ -41,7 +41,7 @@ export interface TreeHit {
   speciesEn: string | null;
 }
 
-/** Allergiezone im Popup (Server-Ansicht: WFS, Browser-Ansicht: Vektorkachel). */
+/** Allergiezone im Popup (für beide Ansichten per WFS abgefragt, siehe popup-query.ts). */
 export interface ZoneHit {
   genusDe: string;
   treeCount: number;

@@ -20,9 +20,18 @@ import { PopupData, TreeHit, ZoneHit } from './models';
 export const PICK_RADIUS_PX = 10;
 
 /**
- * Obergrenze für die Baum-Abfrage der Server-Ansicht. Gemessen liegen im dichtesten
- * 20-Pixel-Kasten der niedrigsten Baum-Zoomstufe rund 270 Bäume (Wien 246, Zug 269);
- * fehlt der nächste Baum in einer gekappten Antwort, wäre die Auswahl falsch.
+ * Gröbste Kartenauflösung (EPSG:3857-Einheiten je Pixel), bei der ein Klick noch
+ * einen Einzelbaum wählt: Zoomstufe 14 in OpenLayers-Zählung — ab dort zeichnet die
+ * Browser-Ansicht Einzelbäume statt Rasterzellen. Weiter draußen decken 10 Pixel
+ * Hunderte Meter ab; „der nächste Baum" wäre dort beliebig, und in der Browser-
+ * Ansicht ist er nicht einmal zu sehen. Dort zeigt das Popup nur die Zonen.
+ */
+export const TREE_PICK_MAX_RESOLUTION = (156543.03392804097 / 2 ** 14) * 1.0001;
+
+/**
+ * Obergrenze für die Baum-Abfrage. Gemessen liegen im dichtesten 20-Pixel-Kasten der
+ * Zoomstufe 14 rund 270 Bäume (Wien 246, Zug 269); fehlt der nächste Baum in einer
+ * gekappten Antwort, wäre die Auswahl falsch.
  */
 export const PICK_MAX_FEATURES = 1000;
 

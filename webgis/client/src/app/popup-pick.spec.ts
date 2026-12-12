@@ -102,13 +102,11 @@ describe('GeoServerService.zonesAtUrl', () => {
 });
 
 describe('GeoServerService.treesNearUrl', () => {
-  it('fragt ein 101-Pixel-Fenster um den Klick mit Fangradius und Filter ab', () => {
+  it('fragt per WFS den Fangkasten in EPSG:3857 ab und hängt den Filter an', () => {
     const p = new URL(GeoServerService.treesNearUrl(1000, 2000, 2, "city_id = 'zug'"), 'http://x').searchParams;
-    expect(p.get('BBOX')).toBe('899,1899,1101,2101');
-    expect([p.get('WIDTH'), p.get('HEIGHT'), p.get('I'), p.get('J')]).toEqual(['101', '101', '50', '50']);
-    expect(p.get('BUFFER')).toBe('10');
-    expect(p.get('CQL_FILTER')).toBe("city_id = 'zug'");
-    expect(p.get('propertyName')).toContain('geom');
+    expect(p.get('request')).toBe('GetFeature');
+    expect(p.get('srsName')).toBe('EPSG:3857');
+    expect(p.get('cql_filter')).toBe("BBOX(geom, 980, 1980, 1020, 2020, 'EPSG:3857') AND (city_id = 'zug')");
   });
 });
 
@@ -126,7 +124,7 @@ describe('queryPopup', () => {
     const urls: string[] = [];
     const result = await queryPopup(query, async (url) => {
       urls.push(url);
-      return url.includes('GetFeatureInfo')
+      return url.includes('baumradar%3Atrees')
         ? [treeFeature('fern', 9, 0, 'Ahorn'), treeFeature('nah', 3, 4, 'Pappel')]
         : [zoneFeature('z1', 'Ahorn', 9), zoneFeature('z2', 'Pappel', 2)];
     });
@@ -145,8 +143,24 @@ describe('queryPopup', () => {
       return [zoneFeature('z1', 'Ahorn', 9)];
     });
     expect(urls.length).toBe(1);
-    expect(urls[0]).not.toContain('GetFeatureInfo');
+    expect(urls[0]).toContain('allergy_zones');
     expect(result.data?.trees).toEqual([]);
+  });
+
+  it('wählt weit herausgezoomt keinen Einzelbaum mehr, nur noch Zonen', async () => {
+    const urls: string[] = [];
+    const zoom13 = 156543.03392804097 / 2 ** 13;
+    const result = await queryPopup({ ...query, resolution: zoom13 }, async (url) => {
+      urls.push(url);
+      return [zoneFeature('z1', 'Ahorn', 9)];
+    });
+    expect(urls.length).toBe(1);
+    expect(result.data?.trees).toEqual([]);
+    expect(result.data?.zone?.genusDe).toBe('Ahorn');
+    // Zoom 14 selbst zählt noch dazu — auch als MapLibre-Zoom 13 gerechnet.
+    const mlZoom13 = (2 * Math.PI * 6378137) / (512 * 2 ** 13);
+    await queryPopup({ ...query, resolution: mlZoom13 }, async (url) => { urls.push(url); return []; });
+    expect(urls.length).toBe(3);
   });
 
   it('zeigt bei einem Serverfehler nichts statt eines halben Popups', async () => {
