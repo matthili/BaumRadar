@@ -22,6 +22,18 @@ if [ -d "$CACHE" ] && [ "$PBF" -nt "$CACHE" ]; then
   rm -rf "$CACHE"
 fi
 
+# Graph neu bauen, wenn er von einer ANDEREN GraphHopper-Version stammt: das
+# Cache-Format wechselt zwischen Hauptversionen, ein alter Cache ließe den
+# Dienst beim Start scheitern. Ein Cache ohne Stempel (vor dieser Prüfung
+# gebaut) gilt als fremd. Der Stempel liegt NEBEN dem Cache-Ordner, damit
+# GraphHopper in seinem Verzeichnis nichts Unbekanntes vorfindet.
+STAMP=/data/graph-cache.version
+if [ -d "$CACHE" ] && [ "$(cat "$STAMP" 2>/dev/null || true)" != "${GH_VERSION:-unbekannt}" ]; then
+  echo "Graph-Cache stammt nicht von GraphHopper ${GH_VERSION:-unbekannt} — verwerfe den Cache."
+  rm -rf "$CACHE"
+fi
+printf '%s' "${GH_VERSION:-unbekannt}" > "$STAMP"
+
 if [ -d "$CACHE" ]; then
   status "startet Routing-Dienst"
 else

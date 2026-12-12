@@ -3,7 +3,12 @@
 # Anfrage vom Client. Version über Build-Arg pinnbar.
 FROM eclipse-temurin:21-jre
 
-ARG GH_VERSION=10.0
+# Ab 11.1 Pflicht: 3.0 bis 11.0 führen über custom_model fremden Java-Code aus
+# (GHSA-mg8w-mq9r-f9c6). Maßgeblich ist der Default in docker-compose.yml;
+# dieser hier gilt nur für Builds ohne Compose.
+ARG GH_VERSION=11.1
+# Der Entrypoint koppelt den Graph-Cache an diese Version (siehe dort).
+ENV GH_VERSION=${GH_VERSION}
 WORKDIR /gh
 
 RUN apt-get update \

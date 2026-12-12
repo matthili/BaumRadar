@@ -141,7 +141,7 @@ services:
     build:
       context: ./graphhopper
       args:
-        GH_VERSION: ${GH_VERSION:-10.0}
+        GH_VERSION: ${GH_VERSION:-11.1}
     container_name: baumradar-graphhopper
     logging: *default-logging
     profiles: ["routing"]

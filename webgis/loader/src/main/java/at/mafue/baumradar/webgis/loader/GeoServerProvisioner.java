@@ -45,6 +45,8 @@ final class GeoServerProvisioner {
     void provision() throws IOException, InterruptedException {
         waitUntilReady();
 
+        restrictWfsToReadOnly();
+
         if (!exists("/rest/workspaces/" + WORKSPACE + ".xml")) {
             post("/rest/workspaces", "<workspace><name>" + WORKSPACE + "</name></workspace>");
             System.out.println("  [geoserver] Workspace angelegt: " + WORKSPACE);
@@ -106,6 +108,21 @@ final class GeoServerProvisioner {
             }
             Thread.sleep(2000);
         }
+    }
+
+    /**
+     * Stellt den WFS auf die Dienststufe {@code BASIC} (nur lesen). Ab Werk steht er
+     * auf {@code COMPLETE}: Transaktionen werden beworben und gehen mit dem
+     * Admin-Passwort auch durch. BaumRadar schreibt nie über WFS — der Import läuft
+     * per JDBC —, also bleibt der Schreibweg ganz zu. Idempotent: jeder Lauf setzt
+     * den Wert neu, auch auf einem bestehenden Datenordner.
+     */
+    private void restrictWfsToReadOnly() throws IOException, InterruptedException {
+        send(request("/rest/services/wfs/settings")
+                .header("Content-Type", "application/xml")
+                .PUT(HttpRequest.BodyPublishers.ofString(
+                        "<wfs><serviceLevel>BASIC</serviceLevel></wfs>")).build(), 200);
+        System.out.println("  [geoserver] WFS auf Dienststufe BASIC (nur lesen)");
     }
 
     private void ensureStyle(String name, String resourcePath) throws IOException, InterruptedException {
