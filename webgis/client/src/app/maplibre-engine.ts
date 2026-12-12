@@ -6,7 +6,7 @@ import { NgZone } from '@angular/core';
 // Raster läuft weiter, tückisch fehlerlos (so geschehen beim ersten Versuch mit v6).
 import { Map as MlMap, NavigationControl, Popup, LngLat, GeoJSONSource, StyleSpecification, FilterSpecification, getVersion, setWorkerUrl } from 'maplibre-gl';
 import type { Feature as GeoJsonFeature } from 'geojson';
-import { MapCallbacks, MapEngine, ViewState } from './map-engine';
+import { MapCallbacks, MapEngine, POPUP_OFFSET, ViewState, coveredRight } from './map-engine';
 import { LonLat, PopupData, TreeHit, ZoneHit } from './models';
 
 /**
@@ -34,6 +34,7 @@ export class MaplibreEngine implements MapEngine {
   private map?: MlMap;
   private popup?: Popup;
   private popupElement?: HTMLElement;
+  private popupResize?: ResizeObserver;
   private routingMode = false;
   private onRoutingPoint?: (p: LonLat) => void;
   private treesVisible = true;
@@ -105,7 +106,7 @@ export class MaplibreEngine implements MapEngine {
   }
 
   destroy(): void {
-    this.popup?.remove();
+    this.hidePopup();
     this.map?.remove();
     this.map = undefined;
   }
@@ -192,6 +193,8 @@ export class MaplibreEngine implements MapEngine {
   }
 
   hidePopup(): void {
+    this.popupResize?.disconnect();
+    this.popupResize = undefined;
     this.popup?.remove();
     this.popup = undefined;
   }
@@ -368,13 +371,28 @@ export class MaplibreEngine implements MapEngine {
       return;
     }
     onFeatureInfo({ trees, zones });
-    this.popup?.remove();
+    this.hidePopup();
     // className: Das Glas-Panel bringt Hintergrund, Rand und Schatten selbst mit;
     // die weiße MapLibre-Hülle samt Spitze wird in styles.scss abgeschaltet.
-    this.popup = new Popup({ closeButton: false, offset: 14, maxWidth: 'none', className: 'br-popup' })
+    // padding: Der Streifen unter dem Steuer-Panel zählt für MapLibre nicht als
+    // freier Platz — nahe am Panel klappt das Popup auf die linke Seite des Punkts.
+    const popup = new Popup({
+      closeButton: false,
+      offset: POPUP_OFFSET,
+      maxWidth: 'none',
+      className: 'br-popup',
+      padding: { right: coveredRight(this.map.getContainer()) },
+    })
       .setLngLat(lngLat)
       .setDOMContent(this.popupElement!)
       .addTo(this.map);
+    this.popup = popup;
+    // MapLibre wählt die Seite anhand der Popup-Größe im Moment des Öffnens. Da
+    // hat Angular den neuen Inhalt noch nicht gezeichnet (beim ersten Klick ist
+    // das Element sogar ausgeblendet, Größe 0). Sobald die echte Größe feststeht,
+    // wird deshalb neu platziert.
+    this.popupResize = new ResizeObserver(() => popup.setLngLat(popup.getLngLat()));
+    this.popupResize.observe(this.popupElement!);
   }
 
   /** GPX-Drag&Drop wie im OL-Motor — hier per DOMParser (trkpt/rtept). */

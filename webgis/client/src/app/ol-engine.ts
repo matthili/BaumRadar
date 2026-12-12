@@ -17,7 +17,7 @@ import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
 import { Style, Stroke, Circle as CircleStyle, Fill } from 'ol/style';
 import type { Coordinate } from 'ol/coordinate';
 import { GeoServerService } from './geoserver.service';
-import { MapCallbacks, MapEngine, ViewState } from './map-engine';
+import { MapCallbacks, MapEngine, POPUP_MAX_WIDTH, POPUP_OFFSET, ViewState, coveredRight } from './map-engine';
 import { LonLat, PopupData, TreeHit, ZoneHit } from './models';
 
 /**
@@ -96,7 +96,7 @@ export class OlEngine implements MapEngine {
       this.popupOverlay = new Overlay({
         element: popupElement,
         positioning: 'bottom-center',
-        offset: [0, -14],
+        offset: [0, -POPUP_OFFSET],
         autoPan: { animation: { duration: 250 } },
       });
 
@@ -120,6 +120,8 @@ export class OlEngine implements MapEngine {
         }
         void this.queryFeatureInfo(event.coordinate, cb.onFeatureInfo);
       });
+      // Nach Schwenk oder Zoom steht das Popup woanders im Fenster — Seite neu wählen.
+      this.map.on('moveend', () => this.placePopup(this.popupOverlay?.getPosition()));
     });
   }
 
@@ -298,6 +300,8 @@ export class OlEngine implements MapEngine {
         this.popupOverlay?.setPosition(undefined);
         onFeatureInfo(null);
       } else {
+        // Erst die Seite wählen, dann zeigen: `autoPan` rechnet mit der Endlage.
+        this.placePopup(coordinate);
         this.popupOverlay?.setPosition(coordinate);
         onFeatureInfo(data);
       }
@@ -305,6 +309,27 @@ export class OlEngine implements MapEngine {
       this.popupOverlay?.setPosition(undefined);
       onFeatureInfo(null);
     }
+  }
+
+  /**
+   * Hält das Popup aus dem Streifen unter dem Steuer-Panel heraus: Normal sitzt es
+   * mittig über dem Punkt; würde es dabei ins Panel ragen, klappt es auf die linke
+   * Seite des Punkts (wie der MapLibre-Motor). Gerechnet wird mit der größten
+   * Popup-Breite — die echte steht erst fest, wenn Angular den Inhalt gezeichnet hat.
+   */
+  private placePopup(coordinate: Coordinate | undefined): void {
+    const map = this.map;
+    const overlay = this.popupOverlay;
+    const target = map?.getTargetElement();
+    if (!map || !overlay || !target || !coordinate) return;
+    const pixel = map.getPixelFromCoordinate(coordinate);
+    const size = map.getSize();
+    if (!pixel || !size) return;
+    const beside = pixel[0] > size[0] - coveredRight(target) - POPUP_MAX_WIDTH / 2;
+    const positioning = beside ? 'center-right' : 'bottom-center';
+    if (overlay.getPositioning() === positioning) return;
+    overlay.setPositioning(positioning);
+    overlay.setOffset(beside ? [-POPUP_OFFSET, 0] : [0, -POPUP_OFFSET]);
   }
 
   private async fetchInfo(url: string): Promise<Record<string, unknown>[]> {

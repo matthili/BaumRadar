@@ -9,6 +9,26 @@ export interface ViewState {
   zoom: number;
 }
 
+/** Abstand des Popups zum Klickpunkt, in beiden Motoren gleich (CSS-Pixel). */
+export const POPUP_OFFSET = 14;
+
+/** Größte Popup-Breite — muss zu `max-width` von `.popup` in app.scss passen. */
+export const POPUP_MAX_WIDTH = 300;
+
+/**
+ * Breite des Streifens am rechten Kartenrand, in dem kein Popup landen soll:
+ * Die Karte füllt das ganze Fenster, das Steuer-Panel schwebt darüber und würde
+ * ein Popup verdecken. Gemessen statt fest verdrahtet, damit eine geänderte
+ * Panel-Breite hier nicht nachgezogen werden muss; ohne Panel 0.
+ */
+export function coveredRight(mapElement: HTMLElement): number {
+  const panel = mapElement.ownerDocument.querySelector<HTMLElement>('.panel');
+  if (!panel) return 0;
+  const gap = 12;
+  const covered = mapElement.getBoundingClientRect().right - panel.getBoundingClientRect().left;
+  return covered > 0 ? Math.round(covered) + gap : 0;
+}
+
 export interface MapCallbacks {
   /** Klick-Resultate (Popup-Inhalt); `null` = Klick ins Leere. */
   onFeatureInfo: (data: PopupData | null) => void;
