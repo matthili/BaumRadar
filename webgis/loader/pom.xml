@@ -20,8 +20,9 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>25</maven.compiler.release>
-    <jackson.version>2.17.2</jackson.version>
-    <junit.version>5.10.2</junit.version>
+    <jackson.version>3.3.0</jackson.version>
+    <slf4j.version>2.0.20</slf4j.version>
+    <junit.version>6.1.3</junit.version>
     <testcontainers.version>2.0.5</testcontainers.version>
     <!-- Welche JUnit-Tags der normale Testlauf auslässt. Das Profil "it" überschreibt
          den Wert mit einem Tag, den es nicht gibt — ein LEERES excludedGroups im Profil
@@ -46,17 +47,27 @@
 
     <!-- catalog.json -> Records (Ed25519 und HTTP kommen JDK-nativ, keine weiteren Deps) -->
     <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
+      <!-- Jackson 3: neue Koordinaten und Pakete (tools.jackson.*); nur die
+           Annotationen bleiben unter com.fasterxml.jackson.annotation. -->
+      <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
       <version>${jackson.version}</version>
     </dependency>
 
-    <!-- sqlite-jdbc spricht slf4j-api (1.7.x) an; der NOP-Binder hält den
-         Loader-Output frei von SLF4J-Warnungen, ohne ein Logging-Framework zu ziehen. -->
+    <!-- sqlite-jdbc meldet sich über SLF4J und bringt selbst noch slf4j-api 1.7 mit.
+         Wir heben die API ausdrücklich auf die 2er-Linie (für Aufrufer verträglich)
+         und binden den NOP-Binder derselben Linie ein: so bleibt die Loader-Ausgabe
+         frei von SLF4J-Warnungen, ohne ein Logging-Framework zu ziehen. API und
+         Binder müssen dieselbe Linie haben — ein 2er-Binder findet eine 1.7-API nicht. -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-nop</artifactId>
-      <version>1.7.36</version>
+      <version>${slf4j.version}</version>
       <scope>runtime</scope>
     </dependency>
 

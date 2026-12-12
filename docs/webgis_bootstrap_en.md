@@ -23,7 +23,7 @@ locally (`docs/data/`), the geocoder even reads straight from there.
 | 1 | **postgis** | Off-the-shelf `postgis/postgis:17-3.5` | Spatial database — PostgreSQL + geo (`trees`, `allergy_zones`) |
 | 2 | **geoserver** | Off-the-shelf `docker.osgeo.org/geoserver:3.0.2` | OGC services (WMS 1.3.0, WFS 2.0, OGC API Features, vector tiles) on PostGIS |
 | 3 | **loader** | Self-built: `maven:3.10-eclipse-temurin-25` → `eclipse-temurin:25-jre` | Catalog → signature check → PostGIS import → GeoServer provisioning |
-| 4 | **web** | Self-built: `node:24.18-alpine` → `nginx:1.30-alpine` | Angular UI (OpenLayers **and** MapLibre) + same-origin reverse proxy |
+| 4 | **web** | Self-built: `node:26.15-alpine` → `nginx:1.30-alpine` | Angular UI (OpenLayers **and** MapLibre) + same-origin reverse proxy |
 | 5 | **graph-builder** | Self-built: `debian:bookworm-slim` + osmium-tool/jq/curl | One-shot job: country PBFs → `island.osm.pbf` |
 | 6 | **graphhopper** | Self-built: `eclipse-temurin:21-jre` + GH web JAR from GitHub release | Routing engine (foot + bike, flexible mode) |
 | 7 | **photon** | Self-built: `eclipse-temurin:21-jre` + Photon JAR from GitHub release | Geocoder (address/place search), local |
@@ -162,7 +162,7 @@ GeoServer admin to click through: `http://localhost:8081/geoserver` (credentials
 
 **Goal:** a map in the browser, all services same-origin — no CORS.
 
-**Build.** Multi-stage: `node:24-alpine` builds the Angular app (`npm run build`), the
+**Build.** Multi-stage: `node:26.15-alpine` builds the Angular app (`npm run build`), the
 `nginx:1.30-alpine` image serves the static result.
 
 **Wire — this is the core.** nginx is both web server *and* reverse proxy. In

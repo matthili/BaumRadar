@@ -176,7 +176,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
   round trip. To keep vector tiles viable at 2.84 M trees, the loader precomputes
   generalisation stages (city points → grid cells with dominant genus → individual
   trees from street zoom): one Vienna overview tile shrinks from 4.5 MB to ~1.5 kB.
-  Without GPU-accelerated WebGL the server view simply stays; if the client measures
+  Without GPU-accelerated WebGL2 (which MapLibre 6 requires) the server view simply stays; if the client measures
   persistently sluggish frame times it suggests switching — the decision is a click.
 - **One GraphHopper with an "island graph"** (phase 4): the 31 city extracts are
   merged into one PBF with osmium. Routing works within each city; between cities
@@ -234,7 +234,7 @@ different Angular version. For a local `npm start` the Angular CLI needs
 cd client; npm ci; npm start
 
 # Unit tests (vitest) in the container — the host's node_modules stay out of it:
-docker run --rm -v "${PWD}\client:/src:ro" node:24.18-alpine `
+docker run --rm -v "${PWD}\client:/src:ro" node:26.15-alpine `
   sh -c "mkdir /app && cd /app && cp -r /src/package.json /src/package-lock.json /src/angular.json /src/tsconfig*.json /src/src /src/public . && npm ci --silent && npm test -- --watch=false"
 ```
 

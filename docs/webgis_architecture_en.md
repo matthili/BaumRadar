@@ -47,7 +47,7 @@ All published artifacts are **Ed25519-signed** and carry a **content-based versi
 | `loader` | Java 25, Maven, virtual threads | fetch catalog → verify signatures → import into PostGIS → provision GeoServer | *(base)* |
 | `postgis` | PostGIS 17/3.5 | the database (PostgreSQL + geo extension): `trees`, `allergy_zones`, statistics | *(base)* |
 | `geoserver` | GeoServer 3.0 | OGC services: WMS 1.3.0, WFS 2.0 (+CQL), OGC API Features **+ vector tiles (MVT)** | *(base)* |
-| `web` | nginx + Angular 22, OpenLayers 10 **and** MapLibre GL 5 | map (switchable renderer), filters, routing UI; same-origin proxies | *(base)* |
+| `web` | nginx + Angular 22, OpenLayers 10 **and** MapLibre GL 6 | map (switchable renderer), filters, routing UI; same-origin proxies | *(base)* |
 | `graph-builder` | osmium-tool, jq | cut city bboxes from country PBFs → `island.osm.pbf` | `routing` |
 | `graphhopper` | GraphHopper 11 | foot/bike routing, zone avoidance via custom model | `routing` |
 | `photon` | Photon 1.2 (OpenSearch) | local address & POI search from the per-city slices | `geocoding` |
@@ -114,7 +114,7 @@ The panel toggle **"Rendering: Server | Browser (local)"** switches live between
 
 | | Server rendering (default) | Browser rendering (beta) |
 |---|---|---|
-| Library | OpenLayers 10 | MapLibre GL 5 |
+| Library | OpenLayers 10 | MapLibre GL 6 |
 | What travels the wire | finished **map images** (WMS) | raw **vector tiles** (MVT) |
 | Who draws | GeoServer, server-side | the visitor's **GPU** |
 | Genus filter | CQL parameter → new images from the server | **style filter, no server round trip** |
@@ -133,7 +133,7 @@ The panel toggle **"Rendering: Server | Browser (local)"** switches live between
 
 That same Vienna overview tile shrinks to **~1.5 kB** — a factor of 2,900. Tiles are served by GeoServer's `vectortiles` extension through its tile cache; the grid cells are rastered deterministically so that cache stays valid.
 
-**Automatic, not imposed**: without GPU-accelerated WebGL the server rendering simply stays. If the browser view runs measurably sluggish (median frame time above 33 ms), a discreet suggestion to switch appears — the decision is always a click, never automatic.
+**Automatic, not imposed**: without GPU-accelerated WebGL2 (which MapLibre 6 requires) the server rendering simply stays. If the browser view runs measurably sluggish (median frame time above 33 ms), a discreet suggestion to switch appears — the decision is always a click, never automatic.
 
 ---
 
@@ -220,6 +220,8 @@ Things only real operation revealed — documented because they teach something:
 | **nginx: a `;` in a regex ends the directive** | web container in a restart loop: `directive "location" has no opening "{"` | A `location ~ …([/;]\|$)` without quotes — nginx reads the `;` as the end of the directive. Patterns with special characters belong in quotes. Caught locally; on the server the whole site would have gone down. Rule of thumb: always run `nginx -t` inside the built container before rolling out proxy rules. |
 | **A service nobody watches ages unnoticed** | GraphHopper 10.0 was publicly reachable while a critical vulnerability had been known for two months: unauthenticated code execution through the `custom_model` of a routing request (GHSA-mg8w-mq9r-f9c6, affecting 3.0 to 11.0) — the very feature the client uses to avoid allergy zones | It only surfaced because an update plan looked up every version. Fix: GraphHopper 11.1. Rule of thumb: every component reachable from the network needs someone who reads its security advisories — "it runs" says nothing about security. |
 | **GraphHopper 11: sorting step + incomplete ways** | After the update to 11.1 the container builds the graph, dies and starts over — 42 rounds before anyone looked: `ArrayIndexOutOfBoundsException: Index -1` in `sortEdges` | GraphHopper 11 sorts the graph after the import. That step crashes when ways reference nodes missing from the file (GraphHopper issue #3409, fixed for 12.0) — and `osmium extract -s simple` leaves exactly such ways at the edges of the city extracts. GraphHopper 10 silently tolerated them. Fix: `graph.sort: false`, plus a crash brake in the entrypoint. The local test had run with **one** city and found nothing; five cities did not trigger it either. Rule of thumb: a test on a slice of the data proves nothing about the whole — anything that rebuilds the graph gets built with all cities before rollout. |
+| **MapLibre 6: the worker does not arrive by itself** | The browser view shows the base map but not a single tree — without any error message in the app | MapLibre 6 ships its worker as a separate file (`maplibre-gl-worker.mjs`). Two things must be right, and each on its own leaves the map silently empty: **(1)** in bundled projects MapLibre cannot find the file itself — it is shipped as an asset (`angular.json`) and announced via `setWorkerUrl()` (as the migration guide says; our first attempt at v6 lacked exactly that, and we stayed on v5). **(2)** nginx does not know the `.mjs` extension and serves `application/octet-stream`; browsers refuse module scripts with the wrong type (`Failed to load module script … non-JavaScript MIME type`) → a dedicated `location` with `text/javascript`. While testing, the browser cache added to it by keeping the file with the wrong type. Rule of thumb: "raster there, vector gone, no error message" with MapLibre almost always means the worker did not arrive — the browser console says why. |
+| **A test that never ran** | `mvn test -Pit` reported "BUILD SUCCESS" for years — the integration test against PostGIS was never part of it | Three layers on top of each other: Surefire only sees `*Test` classes by default (not `*IT`); an empty `<excludedGroups/>` in the profile does not lift the exclusion; and when the test finally started, Testcontainers 1.19 could no longer find Docker Engine 29 and the test itself had a bug nobody could ever see. It only surfaced because the number of tests run was the same with and without the profile. Rule of thumb: "green" only proves something if you know **how many** tests ran — a test that does not run cannot fail. |
 | **A graph cache belongs to one version** | GraphHopper 11.1 will not start on a cache built by 10.0: `Unexpected version for 'edges'. Got: 23, expected: 24` | The cache format changes between major versions. The entrypoint therefore keeps a version stamp next to the cache and discards a foreign cache itself. Rehearsed before rollout — this case went smoothly on the server. |
 
 ---

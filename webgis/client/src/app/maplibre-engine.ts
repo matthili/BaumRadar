@@ -1,8 +1,10 @@
 import { NgZone } from '@angular/core';
-// v5-Linie gepinnt: v6 lagert den Worker in eine eigene Moduldatei aus, die der
-// Angular-Build nicht mit ausliefert — ohne Worker lädt MapLibre still keine
-// einzige Vektorkachel (Raster läuft weiter; tückisch fehlerlos).
-import { Map as MlMap, NavigationControl, Popup, LngLat, GeoJSONSource, StyleSpecification, FilterSpecification } from 'maplibre-gl';
+// MapLibre 6 liefert seinen Worker als eigene Datei (maplibre-gl-worker.mjs) und
+// findet sie in einem gebündelten Projekt nicht von selbst: `angular.json` legt die
+// Datei als Asset ins Web-Root, und `setWorkerUrl()` (siehe create) nennt MapLibre
+// den Ort. Fehlt der Aufruf, lädt MapLibre still keine einzige Vektorkachel —
+// Raster läuft weiter, tückisch fehlerlos (so geschehen beim ersten Versuch mit v6).
+import { Map as MlMap, NavigationControl, Popup, LngLat, GeoJSONSource, StyleSpecification, FilterSpecification, getVersion, setWorkerUrl } from 'maplibre-gl';
 import type { Feature as GeoJsonFeature } from 'geojson';
 import { MapCallbacks, MapEngine, ViewState } from './map-engine';
 import { LonLat, PopupData, TreeHit, ZoneHit } from './models';
@@ -42,6 +44,10 @@ export class MaplibreEngine implements MapEngine {
   create(target: HTMLElement, popupElement: HTMLElement, cb: MapCallbacks, view: ViewState | null): void {
     this.popupElement = popupElement;
     this.zone.runOutsideAngular(() => {
+      // Relativ zur Basis-URL der App; der Versionsparameter verhindert, dass ein
+      // Browser nach einem Update einen zwischengespeicherten alten Worker nimmt
+      // (die Datei heißt in jeder Version gleich).
+      setWorkerUrl(new URL(`maplibre-gl-worker.mjs?v=${getVersion()}`, document.baseURI).toString());
       const map = new MlMap({
         container: target,
         style: this.buildStyle(),

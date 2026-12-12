@@ -118,12 +118,16 @@ export class MapService {
     if (this.route.length > 0) engine.drawRoute(this.route);
   }
 
-  /** WebGL mit failIfMajorPerformanceCaveat: Software-Rendering zählt als Nein. */
+  /**
+   * WebGL2 mit failIfMajorPerformanceCaveat: Software-Rendering zählt als Nein.
+   * Nur WebGL2 — MapLibre 6 hat WebGL1 entfernt; ein Gerät, das nur WebGL1 kann,
+   * darf die Browser-Ansicht gar nicht erst angeboten bekommen.
+   */
   private static webglOk(): boolean {
     try {
       const canvas = document.createElement('canvas');
       const opts = { failIfMajorPerformanceCaveat: true };
-      return !!(canvas.getContext('webgl2', opts) ?? canvas.getContext('webgl', opts));
+      return !!canvas.getContext('webgl2', opts);
     } catch {
       return false;
     }

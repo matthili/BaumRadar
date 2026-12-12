@@ -46,4 +46,13 @@ class CatalogClientTest {
         Catalog catalog = CatalogClient.parse(json);
         assertEquals("x", catalog.cities().get(0).id());
     }
+
+    @Test
+    void brokenCatalogStaysAnIoError() {
+        // Jackson 3 wirft ungeprüfte Ausnahmen; der Loader verspricht seinen Aufrufern
+        // weiterhin einen IOException (Main fängt genau den).
+        java.io.IOException e = org.junit.jupiter.api.Assertions.assertThrows(
+                java.io.IOException.class, () -> CatalogClient.parse("{\"version\": 1, \"cities\": ["));
+        org.junit.jupiter.api.Assertions.assertTrue(e.getMessage().startsWith("Katalog nicht lesbar"));
+    }
 }

@@ -175,7 +175,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
   Vektorkacheln bei 2,84 Mio Bäumen tragbar bleiben, rechnet der Loader
   Generalisierungs-Stufen vor (Stadtpunkte → Rasterzellen mit dominanter Gattung →
   Einzelbäume ab Straßen-Zoom): Eine Wiener Übersichtskachel schrumpft damit von
-  4,5 MB auf ~1,5 kB. Fehlt GPU-beschleunigtes WebGL, bleibt es ohne Nachfrage bei
+  4,5 MB auf ~1,5 kB. Fehlt GPU-beschleunigtes WebGL2 (MapLibre 6 setzt es voraus), bleibt es ohne Nachfrage bei
   der Server-Ansicht; misst der Client dauerhaft zähe Bildzeiten, schlägt er den
   Wechsel vor — entschieden wird per Klick.
 - **Ein GraphHopper mit „Insel-Graph"** (Phase 4): Die 31 Stadt-Ausschnitte werden
@@ -235,7 +235,7 @@ Angular-Version neu auf. Für lokales `npm start` braucht die Angular-CLI
 cd client; npm ci; npm start
 
 # Unit-Tests (vitest) im Container — node_modules des Hosts bleiben außen vor:
-docker run --rm -v "${PWD}\client:/src:ro" node:24.18-alpine `
+docker run --rm -v "${PWD}\client:/src:ro" node:26.15-alpine `
   sh -c "mkdir /app && cd /app && cp -r /src/package.json /src/package-lock.json /src/angular.json /src/tsconfig*.json /src/src /src/public . && npm ci --silent && npm test -- --watch=false"
 ```
 

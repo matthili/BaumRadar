@@ -23,7 +23,7 @@ vor (`docs/data/`), liest der Geocoder sogar direkt von dort.
 | 1 | **postgis** | Fertig-Image `postgis/postgis:17-3.5` | Räumliche Datenbank — PostgreSQL + Geo (`trees`, `allergy_zones`) |
 | 2 | **geoserver** | Fertig-Image `docker.osgeo.org/geoserver:3.0.2` | OGC-Dienste (WMS 1.3.0, WFS 2.0, OGC API Features, Vektorkacheln) auf PostGIS |
 | 3 | **loader** | Selbstbau: `maven:3.10-eclipse-temurin-25` → `eclipse-temurin:25-jre` | Katalog → Signaturprüfung → PostGIS-Import → GeoServer-Provisionierung |
-| 4 | **web** | Selbstbau: `node:24.18-alpine` → `nginx:1.30-alpine` | Angular-UI (OpenLayers **und** MapLibre) + Same-Origin-Reverse-Proxy |
+| 4 | **web** | Selbstbau: `node:26.15-alpine` → `nginx:1.30-alpine` | Angular-UI (OpenLayers **und** MapLibre) + Same-Origin-Reverse-Proxy |
 | 5 | **graph-builder** | Selbstbau: `debian:bookworm-slim` + osmium-tool/jq/curl | Einmal-Job: Länder-PBFs → `island.osm.pbf` |
 | 6 | **graphhopper** | Selbstbau: `eclipse-temurin:21-jre` + GH-Web-JAR aus GitHub-Release | Routing-Engine (foot + bike, flexibler Modus) |
 | 7 | **photon** | Selbstbau: `eclipse-temurin:21-jre` + Photon-JAR aus GitHub-Release | Geocoder (Adress-/Ortssuche), lokal |
@@ -163,7 +163,7 @@ nur localhost — von außen per SSH-Tunnel `ssh -L 8081:localhost:8081 …`).
 
 **Ziel:** Karte im Browser, alle Dienste same-origin — kein CORS.
 
-**Bauen.** Multi-Stage: `node:24.18-alpine` baut die Angular-App (`npm ci` + `npm run build`),
+**Bauen.** Multi-Stage: `node:26.15-alpine` baut die Angular-App (`npm ci` + `npm run build`),
 das `nginx:1.30-alpine`-Image liefert das statische Ergebnis aus. Node-Minor und
 `package-lock.json` sind bewusst festgenagelt — sonst löst jeder Build die Angular-Version
 neu auf und kann an einer gestiegenen Node-Anforderung scheitern.

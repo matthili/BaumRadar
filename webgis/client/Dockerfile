@@ -1,9 +1,9 @@
-# Multi-Stage: Angular-Build in Node 24, Auslieferung über nginx.
+# Multi-Stage: Angular-Build in Node 26, Auslieferung über nginx.
 # nginx proxied /geoserver an den Compose-Service — Client und OGC-Dienste
 # sind damit same-origin (kein CORS nötig).
 # Node-Minor gepinnt: Angular prüft zur Laufzeit eine Mindest-Node-Version —
-# ein alter gecachter ":24-alpine" auf dem Zielsystem würde den Build brechen.
-FROM node:24.18-alpine AS build
+# ein alter gecachter ":26-alpine" auf dem Zielsystem würde den Build brechen.
+FROM node:26.15-alpine AS build
 WORKDIR /build
 # npm ci statt install: exakt die committeten Versionen aus package-lock.json,
 # sonst löst jeder Build die Abhängigkeiten neu auf (nicht reproduzierbar).
