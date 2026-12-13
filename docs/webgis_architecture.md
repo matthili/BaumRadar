@@ -231,6 +231,36 @@ Dinge, die erst der echte Betrieb gezeigt hat — dokumentiert, weil man an ihne
 
 ---
 
+## Versionsstand (Dezember 2026)
+
+Im Dezember 2026 wurde jede Komponente auf ihre neueste tragfähige Version gebracht, eine nach
+der anderen und jeweils gegen ein festgehaltenes Vorher-Bild geprüft. Die Abschnitte darunter
+erzählen die größeren Wechsel im Einzelnen.
+
+| Komponente | vorher | jetzt | Bemerkung |
+|---|---|---|---|
+| GraphHopper | 10.0 | **11.1** | Sicherheits-Release (Lücke bis 11.0), siehe Stolpersteine |
+| GeoServer | 3.0.0 | **3.0.2** | Patch-Release, Datenordner unverändert übernommen |
+| PostgreSQL / PostGIS | 17 / 3.5 | **18 / 3.7** | neues Volume `pgdata18`, Neuimport |
+| Photon | 1.2.1 | **1.3.0** | öffnet den alten Index, aber ohne Rückweg |
+| Java (GraphHopper, Photon) | 21 | **25** | Loader lief schon auf 25 |
+| graph-builder | Debian 12, osmium 1.15 | **Debian 13, osmium 1.18** | Insel mit vollständigen Wegen |
+| nginx | 1.27 | **1.30** (stable) | |
+| Node (nur Build) | 24.18 | **26.15** | Build-Ergebnis byteidentisch |
+| Angular | 22.0 | **22.3** | |
+| OpenLayers | 10.9 | **10.11** | |
+| MapLibre GL | 5.24 | **6.22** | Worker als eigene Datei, WebGL2 Pflicht |
+| vitest / jsdom | 4.1 / 28.1 | **5.1 / 31.2** | nur Tests |
+| Maven (Build) | 3.9 | **3.10** | |
+| Jackson | 2.17 | **3.3** | neue Koordinaten `tools.jackson.core` |
+| SLF4J / JUnit / Testcontainers | 1.7 / 5.10 / 1.19 | **2.0 / 6.1 / 2.0** | Testcontainers 2 findet Docker 29 wieder |
+
+Bewusst nicht auf dem neuesten Stand: **TypeScript** bleibt auf 6.0, weil Angular 22.3 nur
+`>=6.0 <6.1` zulässt; **PostgreSQL 19** ist erst wenige Wochen alt, der Image-Hersteller
+empfiehlt für den Betrieb noch 18; **Java 27** ist kein LTS-Release.
+
+---
+
 ## Versionswechsel: die datenhaltenden Dienste (Dezember 2026)
 
 Vier Wechsel in einer Runde — PostgreSQL 17 → 18 (PostGIS 3.5 → 3.7), der graph-builder auf

@@ -7,7 +7,7 @@
 *(Für die deutsche Dokumentation, siehe [README.md](README.md))*
 
 A locally runnable web GIS built on **OGC standards** that consumes the signed
-BaumRadar datasets (31 cities, ~2.84 M trees) — a standalone complement to the
+BaumRadar datasets (31 cities, ~2.86 M trees) — a standalone complement to the
 Android app. No server operation required: everything runs in containers on your
 own machine.
 
@@ -173,7 +173,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
   lazily on switching, and camera, filters and route carry over. The difference is
   tangible in use: in the server view every genus filter fetches new map images, in
   the browser view it is a pure style filter on the GPU — without a single server
-  round trip. To keep vector tiles viable at 2.84 M trees, the loader precomputes
+  round trip. To keep vector tiles viable at 2.86 M trees, the loader precomputes
   generalisation stages (city points → grid cells with dominant genus → individual
   trees from street zoom): one Vienna overview tile shrinks from 4.5 MB to ~1.5 kB.
   Without GPU-accelerated WebGL2 (which MapLibre 6 requires) the server view simply stays; if the client measures

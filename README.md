@@ -14,7 +14,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](webgis/README.md)
 [![Tests](https://img.shields.io/badge/Tests-passing-brightgreen.svg)](#-technische-dokumentation)
 [![Open Data](https://img.shields.io/badge/Open_Data-31_Städte-orange.svg)](#-multi-city-support)
-[![Bäume](https://img.shields.io/badge/Bäume-~2,84_Mio-forestgreen.svg)](docs/data_structure.md)
+[![Bäume](https://img.shields.io/badge/Bäume-~2,86_Mio-forestgreen.svg)](docs/data_structure.md)
 
 > **Baumradar ist ein Open-Data-basiertes Werkzeug, mit dem Bäume in der direkten Umgebung erkundet und bei der Fortbewegung durch die Stadt gezielt gemieden werden können – besonders hilfreich bei einer Baumpollen-Allergie (z. B. gegen Frühblüher).** Im Hintergrund: eine Open-Data-Geodaten-Pipeline, die Baumkataster aus derzeit 31 Städten vereinheitlicht, räumlich clustert und signiert verteilt.
 

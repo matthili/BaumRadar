@@ -231,6 +231,36 @@ Things only real operation revealed — documented because they teach something:
 
 ---
 
+## Version status (December 2026)
+
+In December 2026 every component was brought to its newest sustainable version, one at a time
+and each checked against a recorded "before" picture. The sections below tell the larger
+changes in detail.
+
+| Component | before | now | Note |
+|---|---|---|---|
+| GraphHopper | 10.0 | **11.1** | security release (vulnerability up to 11.0), see pitfalls |
+| GeoServer | 3.0.0 | **3.0.2** | patch release, data directory carried over unchanged |
+| PostgreSQL / PostGIS | 17 / 3.5 | **18 / 3.7** | new volume `pgdata18`, re-import |
+| Photon | 1.2.1 | **1.3.0** | opens the old index, but with no way back |
+| Java (GraphHopper, Photon) | 21 | **25** | the loader already ran on 25 |
+| graph-builder | Debian 12, osmium 1.15 | **Debian 13, osmium 1.18** | island with complete ways |
+| nginx | 1.27 | **1.30** (stable) | |
+| Node (build only) | 24.18 | **26.15** | build output byte-identical |
+| Angular | 22.0 | **22.3** | |
+| OpenLayers | 10.9 | **10.11** | |
+| MapLibre GL | 5.24 | **6.22** | worker as a separate file, WebGL2 required |
+| vitest / jsdom | 4.1 / 28.1 | **5.1 / 31.2** | tests only |
+| Maven (build) | 3.9 | **3.10** | |
+| Jackson | 2.17 | **3.3** | new coordinates `tools.jackson.core` |
+| SLF4J / JUnit / Testcontainers | 1.7 / 5.10 / 1.19 | **2.0 / 6.1 / 2.0** | Testcontainers 2 finds Docker 29 again |
+
+Deliberately not at the newest version: **TypeScript** stays on 6.0 because Angular 22.3 only
+allows `>=6.0 <6.1`; **PostgreSQL 19** is only a few weeks old and the image maintainer still
+recommends 18 for production; **Java 27** is not an LTS release.
+
+---
+
 ## Version change: the data-holding services (December 2026)
 
 Four changes in one round — PostgreSQL 17 → 18 (PostGIS 3.5 → 3.7), the graph-builder on

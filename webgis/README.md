@@ -7,7 +7,7 @@
 *(For the English documentation, see [README_en.md](README_en.md))*
 
 Ein lokal betreibbares Web-GIS auf Basis von **OGC-Standards**, das die signierten
-BaumRadar-Datenbestände (31 Städte, ~2,84 Mio Bäume) konsumiert — als eigenständige
+BaumRadar-Datenbestände (31 Städte, ~2,86 Mio Bäume) konsumiert — als eigenständige
 Ergänzung zur Android-App. Kein Server-Betrieb nötig: alles läuft in Containern
 auf dem eigenen Rechner.
 
@@ -172,7 +172,7 @@ http://localhost:8081/geoserver/gwc/service/tms/1.0.0/baumradar%3Atree_cells_z8@
   wandern mit. Der Unterschied ist im Betrieb spürbar: In der Server-Ansicht holt
   jeder Gattungsfilter neue Kartenbilder, in der Browser-Ansicht ist er ein reiner
   Stil-Filter auf der Grafikkarte — ohne einen einzigen Server-Umlauf. Damit
-  Vektorkacheln bei 2,84 Mio Bäumen tragbar bleiben, rechnet der Loader
+  Vektorkacheln bei 2,86 Mio Bäumen tragbar bleiben, rechnet der Loader
   Generalisierungs-Stufen vor (Stadtpunkte → Rasterzellen mit dominanter Gattung →
   Einzelbäume ab Straßen-Zoom): Eine Wiener Übersichtskachel schrumpft damit von
   4,5 MB auf ~1,5 kB. Fehlt GPU-beschleunigtes WebGL2 (MapLibre 6 setzt es voraus), bleibt es ohne Nachfrage bei

@@ -14,7 +14,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](webgis/README_en.md)
 [![Tests](https://img.shields.io/badge/Tests-passing-brightgreen.svg)](#-technical-documentation)
 [![Open Data](https://img.shields.io/badge/Open_Data-31_Cities-orange.svg)](#-multi-city-support)
-[![Trees](https://img.shields.io/badge/Trees-~2.84_M-forestgreen.svg)](docs/data_structure_en.md)
+[![Trees](https://img.shields.io/badge/Trees-~2.86_M-forestgreen.svg)](docs/data_structure_en.md)
 
 > **Baumradar is an Open-Data-based tool that allows you to explore trees in your vicinity and intentionally avoid them when navigating through the city – especially helpful if you suffer from tree pollen allergies (e.g., early bloomers).** Behind the scenes: an Open Data geodata pipeline that unifies tree cadastres from currently 31 cities, spatially clusters them, and distributes them with cryptographic signatures.
 

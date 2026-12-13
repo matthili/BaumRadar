@@ -34,7 +34,7 @@ skinparam rectangle {
   BorderColor<<web>> #F9A825
 }
 
-rectangle "🌐  Open Data Sources\n19 Cities · AT / DE / CH\nTree Cadastre Datasets" as Src <<source>>
+rectangle "🌐  Open Data Sources\n31 Cities · AT / DE / CH\nTree Cadastre Datasets" as Src <<source>>
 
 rectangle "⚙️  Java Backend (Data-Processor)\n· Ingest & Normalize\n· Genus Translation (DE/EN)\n· Spatial Clustering → Geofences\n· GZIP Compression + Chunk Split\n· Ed25519 Signature" as BE <<backend>>
 

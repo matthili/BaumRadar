@@ -341,8 +341,11 @@
       <img class="about-logo" src="logo_baumradar.png" alt="" width="44" height="44">
       <h2 id="about-title">&Uuml;ber BaumRadar WebGIS</h2>
       <p>
-        Eine offene Technik-Demo rund um die Baumkataster von 19 St&auml;dten in
-        Deutschland, &Ouml;sterreich und der Schweiz &mdash; als eigenst&auml;ndige
+        <!-- Zahl aus dem Katalog statt fest im Text: Ein fester Wert veraltet mit
+             jeder neuen Stadt (hier stand lange „19", als es schon 31 waren). -->
+        Eine offene Technik-Demo rund um die Baumkataster
+        @if (cities().length > 0) { von {{ cities().length }} St&auml;dten } @else { mehrerer St&auml;dte }
+        in Deutschland, &Ouml;sterreich und der Schweiz &mdash; als eigenst&auml;ndige
         Erg&auml;nzung zur BaumRadar-App. Die Oberfl&auml;che ist f&uuml;r Browser auf
         <strong>Desktop-Systemen und Tablets</strong> ausgelegt &mdash; f&uuml;r das
         Smartphone gibt es die BaumRadar-App.
