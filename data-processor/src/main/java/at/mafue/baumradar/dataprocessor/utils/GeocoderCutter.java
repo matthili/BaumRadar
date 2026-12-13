@@ -138,13 +138,38 @@ public final class GeocoderCutter {
     /**
      * Ein Streaming-Durchlauf über den Dump: filtert alle {@code cities} gleichzeitig
      * und schreibt pro Stadt {@code geocoder_<id>.jsonl.gz} nach {@code outDir}.
+     * Die Pipeline übergibt hier einen Arbeitsordner ({@link Staging}), nicht den
+     * Veröffentlichungsordner: Eine vorhandene Datei gleichen Namens wird überschrieben,
+     * und bricht der Durchlauf ab, bleiben halbe Dateien zurück.
      *
      * @return Ergebnis je Stadt-ID (Städte ohne einen einzigen Treffer fehlen)
      */
     public static Map<String, Result> cut(File dumpFile, List<CityBox> cities, File outDir,
                                           Consumer<String> note) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
         Map<String, CityWriter> writers = new LinkedHashMap<>();
+        try {
+            return scan(dumpFile, cities, outDir, note, writers);
+        } finally {
+            // Bricht der Durchlauf ab, blieben die Ausgabedateien sonst offen. Ein
+            // Standard-JDK sperrt eine offene Datei unter Windows gegen Löschen
+            // (gemessen mit Temurin 25; die JetBrains-Laufzeit tut das nicht) — der
+            // Arbeitsordner ließe sich dann nicht mehr wegräumen. Nach einem
+            // vollständigen Durchlauf sind die Dateien bereits zu.
+            for (CityWriter w : writers.values()) {
+                try {
+                    w.close();
+                } catch (IOException ignored) {
+                    // Die halbe Datei wird ohnehin verworfen.
+                }
+            }
+        }
+    }
+
+    /** Der eigentliche Durchlauf von {@link #cut}; legt je Stadt mit Treffern einen Writer an. */
+    private static Map<String, Result> scan(File dumpFile, List<CityBox> cities, File outDir,
+                                            Consumer<String> note,
+                                            Map<String, CityWriter> writers) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
         byte[][] preamble = new byte[2][]; // [0] Kopfzeile, [1] CountryInfo
 
         long scanned = 0;
@@ -221,6 +246,7 @@ public final class GeocoderCutter {
         final OutputStream out;
         final MessageDigest digest;
         long places = 0;
+        private boolean closed;
 
         CityWriter(File file, byte[][] preamble) throws IOException {
             this.file = file;
@@ -245,6 +271,8 @@ public final class GeocoderCutter {
         }
 
         void close() throws IOException {
+            if (closed) return;
+            closed = true;
             out.close();
         }
 

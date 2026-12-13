@@ -11,10 +11,11 @@ import at.mafue.baumradar.dataprocessor.utils.*;
  * Converts UTM (Universal Transverse Mercator) projected coordinates back to
  * geographic WGS-84 latitude/longitude.
  *
- * <p>Several German open-data portals (notably Hamburg) deliver tree positions
- * in EPSG:25832 (UTM zone 32N on the ETRS89/WGS-84 ellipsoid).  This class
- * implements the inverse UTM projection formulas so that those coordinates can
- * be stored as standard latitude/longitude values in the SQLite database.
+ * <p>Several German open-data sources deliver tree positions in UTM on the
+ * ETRS89/WGS-84 ellipsoid — for example Frankfurt am Main and Köln in zone 32N
+ * (EPSG:25832), Leipzig in zone 33N (EPSG:25833).  This class implements the
+ * inverse UTM projection formulas so that those coordinates can be stored as
+ * standard latitude/longitude values in the SQLite database.
  *
  * <p>The implementation follows the series-expansion approach described in
  * <em>Snyder, J.P. — Map Projections: A Working Manual (USGS PP 1395)</em>.

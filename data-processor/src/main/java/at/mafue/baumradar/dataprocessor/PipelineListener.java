@@ -4,9 +4,9 @@ import java.util.List;
 
 /**
  * Progress callbacks for a {@link Pipeline} run. The CLI ({@link Main}) relies on
- * the pipeline's own SLF4J logging and can pass {@link #NOOP}; the future local
- * Web-UI will supply an implementation that pushes each event to the browser via
- * Server-Sent Events.
+ * the pipeline's own SLF4J logging and passes {@link #NOOP}; the local Web-UI
+ * ({@link WebServer}) supplies an implementation that pushes each event to the
+ * browser via Server-Sent Events.
  *
  * <p>All methods are {@code default} no-ops so implementations override only what
  * they need. Callbacks fire from the pipeline's worker threads — implementations

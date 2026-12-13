@@ -67,8 +67,9 @@ public class Main {
             new BonnProvider(),
 
             // Niederrhein: ein offener KRZN-WFS (dl-de/zero-2-0) liefert je Kommune
-            // eine eigene Ebene mit identischem Schema — daher ein Provider, neun
-            // Registrierungen. BBoxen stammen aus den Capabilities des Dienstes.
+            // eine eigene Ebene mit identischem Schema — daher neun Registrierungen
+            // mit nur zwei Klassen: KrznProvider für acht Kommunen, KrznGmlProvider
+            // für Viersen. BBoxen stammen aus den Capabilities des Dienstes.
             new KrznProvider("krefeld", "Krefeld", "skre_baum",
                 new double[]{51.2835, 6.4770, 51.4089, 6.7086}),
             new KrznProvider("moers", "Moers", "moer_baum",

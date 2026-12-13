@@ -15,9 +15,9 @@ import static at.mafue.baumradar.dataprocessor.utils.Text.clean;
  * City provider for <strong>Hamburg, Germany</strong>.
  *
  * <p>Hamburg's street-tree cadastre is delivered as a ZIP archive containing
- * a single GeoJSON file.  Unlike most other portals, coordinates are
- * provided in EPSG:25832 (UTM zone 32N) rather than WGS-84, so every
- * point must be reprojected via {@link UtmConverter#utm32NToWgs84}.
+ * a single GeoJSON file. Coordinates arrive as WGS-84 {@code [lon, lat]} and are
+ * used as they are. The portal used to deliver EPSG:25832 (UTM zone 32N); since
+ * it switched, reprojecting would corrupt every point, so none takes place.
  *
  * <p>Geometry types include both {@code Point} and {@code MultiPoint};
  * for MultiPoint features only the first coordinate pair is used.

@@ -2,46 +2,66 @@
 !theme plain
 start
 
-:Main.java gestartet;
-:Lade Private Key;
-:Initialisiere CatalogBuilder;
+:Main: Argumente lesen\n(alle Städte, einzelne Städte oder Web-Oberfläche);
+:Pipeline.run für die gewählten Städte;
+:Schlüsselpaar laden oder erzeugen;
+:dataVersion aller Städte\naus dem vorigen Katalog übernehmen;
 
-while (Für jeden CityProvider) is (Gibt weitere)
-  :cityProvider.processData();
-  
-  if (Ist komprimiert? z.B. Hamburg) then (ja)
-    :Entpacke ZIP Stream;
-  else (nein)
-    :Öffne Stream\n(GeoJSON / CSV / XLSX / ArcGIS-REST);
-  endif
+fork
+  :Stadt 1;
+fork again
+  :Stadt 2;
+fork again
+  :… (alle gewählten Städte gleichzeitig);
+end fork
 
-  :Parse Datensatz (Streaming / paginiert);
-  :Wende Übersetzungen an\n(Bot. -> Deutsch/Englisch, germanGenusFromLatin);
-
-  if (Koordinaten UTM?) then (ja)
-    :UtmConverter (Zone 32N/33N -> WGS84);
+partition "Je Stadt (im Arbeitsordner, bis zum Einsetzen)" {
+  if (Quelle als ZIP? z.B. Hamburg) then (ja)
+    :Entpacke ZIP-Stream;
   else (nein)
   endif
-  
-  :Füge Baum in SQLite DB ein;
-  :Berechne Geofence Cluster (Radius);
-  
-  :Schreibe fertige SQLite;
+
+  :Lese Quelle seitenweise oder am Stück\n(GeoJSON / GML / CSV / XLSX / Esri-JSON);
+  :Leite Gattung ab und übersetze\n(botanisch zu deutsch und englisch);
+
+  if (Koordinaten nicht in WGS84?) then (ja)
+    :UtmConverter (Zone 32N/33N)\noder SwissConverter (LV95);
+  else (nein)
+  endif
+
+  :Vereinheitliche Artnamen\n(Regeln, Alias-Tabelle, Report);
+  :Füge Baum in SQLite-DB ein\n(dabei Inhalts-Fingerabdruck fortschreiben);
+  :Sammle Baum für das Geofence-Clustering;
+
+  if (Kein einziger Baum gelesen?) then (ja)
+    :Stadt bricht ab –\nveröffentlichte Dateien bleiben stehen;
+    detach
+  else (nein)
+  endif
+
+  :Bilde Zonen (Raster, dann Zusammenlegen)\nund schreibe sie in die DB;
   :Komprimiere als .db.gz;
   :Erstelle .sig Signatur;
-  
+
   if (Dateigröße > 50MB?) then (ja)
     :Splitte in Chunks (.001, .002);
     :Lösche Original .gz;
   else (nein)
   endif
 
-  :Ermittle Inhalts-Fingerprint\n(dataVersion, ID-unabhängig);
-  :Füge Stadt zu CatalogBuilder hinzu\n(inkl. dataVersion);
-endwhile
+  :Setze den fertigen Satz ein:\nalte Dateien der Stadt raus, neue rein;
+  :Merke dataVersion der Stadt;
+}
 
-:Schreibe catalog.json;
-:Pipeline erfolgreich beendet;
+:Schreibe harmonization_report.txt;
+
+if (Adressdaten gewünscht? (--geocoder)) then (ja)
+  :GeocoderCutter: Orte je Stadt aus dem\nPhoton-Planet-Dump schneiden, signieren,\nfertige Städte einsetzen;
+else (nein)
+endif
+
+:Schreibe catalog.json über ALLE Städte\n(nicht verarbeitete behalten ihren Stand);
+:Pipeline beendet;
 
 stop
 @enduml

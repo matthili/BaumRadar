@@ -111,7 +111,7 @@ Vorberechnete Zonen für Baumgruppen derselben Gattung. Ein Geofence fasst mehre
 | `id` | TEXT (PK) | Eindeutige Zonen-ID (UUID) |
 | `lat` | REAL | WGS84 Breitengrad des Zonen-Zentrums |
 | `lon` | REAL | WGS84 Längengrad des Zonen-Zentrums |
-| `radius` | INTEGER | Radius in Metern (50m für Einzelbäume, 100m für Gruppen) |
+| `radius` | INTEGER | Radius in Metern: Ausdehnung der Baumgruppe ab dem Zentrum plus 20 m, mindestens 50 m (Einzelbaum: 50 m; über alle Städte 50 bis 170 m) |
 | `count` | INTEGER | Anzahl der Bäume in diesem Cluster |
 | `genus_de` | TEXT | **Die Relation zu `trees`!** Deutscher Gattungsname – entspricht `trees.genus_de` |
 

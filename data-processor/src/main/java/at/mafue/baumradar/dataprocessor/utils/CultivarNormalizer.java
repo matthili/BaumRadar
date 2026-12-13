@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 /**
  * Schicht 1 der Artnamen-Harmonisierung: deterministische, listenlose Normalisierung.
  *
- * <p>Die Baumkataster der 19 Städte schreiben Sorten (Kultivare) wild unterschiedlich —
+ * <p>Die Baumkataster der Städte schreiben Sorten (Kultivare) wild unterschiedlich —
  * {@code 'Columnare'}, {@code -Columnare-}, {@code "Columnare"}, {@code 'columnare'},
  * nackt, teils mit Mojibake ({@code SÃ¤ulenahorn}) oder abgeschnitten. Diese Klasse
  * vereinheitlicht rein per Regeln, <b>ohne</b> Substitutionsliste.

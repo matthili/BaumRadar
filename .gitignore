@@ -82,6 +82,11 @@ CLAUDE.local.md
 # Artefakte im GitHub-Repository verteilt werden.
 # Deshalb KEIN *.db.gz oder docs/data/ Ausschluss hier.
 
+# Arbeitsordner des data-processors: Hier entstehen Archiv und Signatur, bevor
+# sie veröffentlicht werden. Nach einem Lauf ist er wieder weg; liegen bleibt er
+# nur, wenn ein Lauf mittendrin abgewürgt wurde.
+docs/data/.staging/
+
 # ============================================================
 # Secrets – Kryptografische Schlüssel
 # ============================================================

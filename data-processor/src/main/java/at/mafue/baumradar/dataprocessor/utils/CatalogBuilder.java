@@ -124,10 +124,19 @@ public class CatalogBuilder {
         sb.append("\n  ]\n");
         sb.append("}\n");
 
-        // Charset explizit: der Katalog enthält Umlaute („Österreich") und muss auf
-        // jeder JVM/Plattform identisch als UTF-8 entstehen.
-        try (FileWriter writer = new FileWriter(outputFile, StandardCharsets.UTF_8)) {
-            writer.write(sb.toString());
+        // Erst vollständig in eine Nachbardatei schreiben, dann an die Stelle des
+        // Katalogs schieben: Bricht das Schreiben ab, bleibt der bisherige Katalog
+        // ganz. Ein halb geschriebener Katalog wäre kein gültiges JSON mehr.
+        File tmp = new File(outDir, outputFile.getName() + ".tmp");
+        try {
+            // Charset explizit: der Katalog enthält Umlaute („Österreich") und muss auf
+            // jeder JVM/Plattform identisch als UTF-8 entstehen.
+            try (FileWriter writer = new FileWriter(tmp, StandardCharsets.UTF_8)) {
+                writer.write(sb.toString());
+            }
+            Staging.replaceFile(tmp, outputFile);
+        } finally {
+            if (tmp.exists()) tmp.delete();
         }
     }
 

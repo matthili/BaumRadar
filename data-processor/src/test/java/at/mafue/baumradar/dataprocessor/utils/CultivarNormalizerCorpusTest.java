@@ -18,7 +18,8 @@ import static org.junit.Assert.*;
 
 /**
  * Korpus-Regressionstest über eine eingecheckte Stichprobe der ECHTEN
- * (genusDe, speciesDe, speciesEn)-Tupel aller 19 Städte
+ * (genusDe, speciesDe, speciesEn)-Tupel der 19 Städte, die es beim Anlegen der
+ * Stichprobe gab (Juli 2026; später hinzugekommene Städte fehlen darin)
  * ({@code src/test/resources/species_corpus.tsv}, ~7.900 Zeilen).
  *
  * <p>Das ist die Generalisierungs-Absicherung, die den beispielbasierten Tests

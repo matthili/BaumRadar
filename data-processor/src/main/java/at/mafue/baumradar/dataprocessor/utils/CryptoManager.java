@@ -117,7 +117,9 @@ public class CryptoManager {
         byte[] signatureBytes = sig.sign();
         // Retry the write: Windows can briefly memory-map a just-created file
         // (ERROR_USER_MAPPED_FILE, e.g. via a virus scanner/indexer). Without a
-        // retry this would leave a fresh .db.gz next to a stale .sig.
+        // retry the city would fail although its data is fine. (It can no longer
+        // leave a fresh .db.gz next to a stale .sig: the pipeline signs in its
+        // work folder and publishes archive and signature together, see Staging.)
         java.io.IOException writeErr = null;
         for (int attempt = 1; attempt <= 5; attempt++) {
             try {

@@ -8,9 +8,13 @@ import java.io.IOException;
 /**
  * Aufteilen großer Publish-Artefakte in nummerierte 50-MB-Chunks
  * ({@code name.001}, {@code name.002}, …) für GitHub Pages/CDNs — und das
- * Aufräumen veralteter Chunks, wenn eine Datei wieder klein genug ist.
- * Wird vom Baum-Publish ({@link at.mafue.baumradar.dataprocessor.Pipeline})
- * und vom Geocoder-Cutter gleichermaßen genutzt.
+ * Aufräumen veralteter Chunks im selben Ordner, wenn eine Datei wieder klein
+ * genug ist. Die {@link at.mafue.baumradar.dataprocessor.Pipeline} nutzt das für
+ * Baum-Datenbanken und Geocoder-Dateien gleichermaßen.
+ *
+ * <p>Die Pipeline teilt in ihrem Arbeitsordner, nicht im Veröffentlichungsordner.
+ * Die dort liegenden Alt-Chunks einer Stadt entfernt deshalb nicht diese Klasse,
+ * sondern {@link Staging#publish}, wenn der fertige Satz eingesetzt wird.
  */
 public final class Chunks {
 

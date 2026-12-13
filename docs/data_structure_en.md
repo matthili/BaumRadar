@@ -111,7 +111,7 @@ Pre-calculated zones for tree groups of the same genus. A geofence merges multip
 | `id` | TEXT (PK) | Unique zone ID (UUID) |
 | `lat` | REAL | WGS84 Latitude of the zone center |
 | `lon` | REAL | WGS84 Longitude of the zone center |
-| `radius` | INTEGER | Radius in meters (50m for individual trees, 100m for groups) |
+| `radius` | INTEGER | Radius in meters: extent of the tree group from the center plus 20 m, at least 50 m (single tree: 50 m; across all cities 50 to 170 m) |
 | `count` | INTEGER | Number of trees in this cluster |
 | `genus_de` | TEXT | **The relation to `trees`!** German genus name – corresponds to `trees.genus_de` |
 

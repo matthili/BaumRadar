@@ -1,13 +1,48 @@
 @startuml
 !theme plain
-title Data-Processor Package Structure (19 cities)
+' Paketnamen sind hier nur Rahmen, keine Namensräume: Ohne diese Zeile legt
+' PlantUML die Basisklassen in jedem Länderpaket ein zweites Mal an.
+set separator none
+left to right direction
+hide empty members
+title Data-Processor Package Structure\n31 cities · 24 provider classes · as of December 2026
 
 package at.mafue.baumradar.dataprocessor {
 
   class Main {
-    - {static} BASE_URL: String
-    - {static} PUB_KEY_FILE: String
     + {static} main(String[] args)
+    ~ {static} allProviders(): List<CityProvider>
+    ~ {static} selectProviders(all, args): List<CityProvider>
+    ~ {static} resolveOutputDir(): File
+  }
+  note right of Main
+    No argument: all cities.
+    City ids: only those cities.
+    Argument ui: local web UI (port 8420).
+    Arguments geocoder / geocoder-only:
+    cut geocoder data per city
+    (each written with two leading dashes).
+  end note
+
+  class Pipeline {
+    + {static} run(toProcess, allProviders, outDir, baseUrl,
+        urlOverrides, geocoderCityIds, listener)
+  }
+
+  interface PipelineListener {
+    + onStart(cityNames)
+    + onCityStart(cityId, name)
+    + onCityDone(cityId, name, treeCount)
+    + onCityError(cityId, name, error)
+    + onGeoCityDone(cityId, name, places, bytes)
+    + onGeoCityError(cityId, name, error)
+    + onNote(message)
+    + onFinished(processed, failed)
+  }
+
+  class WebServer {
+    + WebServer(allProviders, outDir, baseUrl, port)
+    + start()
   }
 
   package models {
@@ -38,27 +73,34 @@ package at.mafue.baumradar.dataprocessor {
       + getName(): String
       + getCountry(): String
       + getBoundingBox(): double[]
-      + processData(DatabaseExporter exporter)
+      + processData(exporter: DatabaseExporter)
+      + setSourceUrlOverride(url: String)
     }
     abstract class AbstractGeoJsonProvider implements CityProvider {
+      # {abstract} getGeoJsonUrl(offset: int): String
+      # {abstract} mapFeatureToTree(feature: JsonNode): TreeRecord
       # isZipped(): boolean
       # supportsPagination(): boolean
-      # getGeoJsonUrl(offset: int): String
-      # mapFeatureToTree(feature: JsonNode): TreeRecord
+      # pageDelayMs(): long
+    }
+    abstract class AbstractGmlProvider implements CityProvider {
+      # {abstract} getGmlUrl(offset: int): String
+      # {abstract} mapFeature(fields: Map<String, String>, x: double, y: double): TreeRecord
+      # supportsPagination(): boolean
     }
     abstract class AbstractCsvProvider implements CityProvider {
-      # getCsvUrl(): String
-      # getSplitRegex(): String
+      # {abstract} getCsvUrl(): String
+      # {abstract} getSplitRegex(): String
+      # {abstract} mapRowToTree(row: String[], lineNumber: long): TreeRecord
       # processHeaders(headers: String[])
-      # mapRowToTree(row: String[], lineNumber: long): TreeRecord
     }
     abstract class AbstractXlsxProvider implements CityProvider {
-      # getXlsxUrl(): String
+      # {abstract} getXlsxUrl(): String
+      # {abstract} mapRowToTree(row: String[], lineNumber: long): TreeRecord
       # processHeaders(headers: String[])
-      # mapRowToTree(row: String[], lineNumber: long): TreeRecord
     }
-    note bottom of AbstractGeoJsonProvider
-      All three base classes abort if 0 trees
+    note bottom of AbstractGmlProvider
+      All four base classes abort if 0 trees
       were parsed (transient-failure guard),
       so an empty DB is never published.
     end note
@@ -71,7 +113,12 @@ package at.mafue.baumradar.dataprocessor {
     }
 
     package germany {
-      class BerlinProvider extends AbstractGeoJsonProvider
+      class BerlinProvider implements CityProvider
+      note bottom of BerlinProvider
+        Two WFS layers (street + park trees),
+        each read through an anonymous
+        AbstractGeoJsonProvider.
+      end note
       class HamburgProvider extends AbstractGeoJsonProvider
       class FreiburgProvider extends AbstractGeoJsonProvider
       class DortmundProvider extends AbstractGeoJsonProvider
@@ -83,12 +130,31 @@ package at.mafue.baumradar.dataprocessor {
       class StuttgartProvider extends AbstractGeoJsonProvider
       class GelsenkirchenProvider extends AbstractGeoJsonProvider
       class BonnProvider extends AbstractGeoJsonProvider
+      class WeselProvider extends AbstractGeoJsonProvider
+      class KrznProvider extends AbstractGeoJsonProvider {
+        + KrznProvider(cityId, name, layer, boundingBox)
+      }
+      class KrznGmlProvider extends AbstractGmlProvider {
+        + KrznGmlProvider(cityId, name, layer, boundingBox)
+      }
+      note bottom of KrznProvider
+        One class, eight cities (one KRZN WFS,
+        one layer per municipality): Krefeld,
+        Moers, Kleve, Emmerich, Xanten, Issum,
+        Schwalmtal, Bedburg-Hau.
+      end note
+      note bottom of KrznGmlProvider
+        Same service via GML
+        for Viersen.
+      end note
     }
 
     package switzerland {
       class ZurichProvider extends AbstractGeoJsonProvider
       class BaselProvider extends AbstractGeoJsonProvider
       class ZugProvider extends AbstractGeoJsonProvider
+      class LuzernProvider extends AbstractGeoJsonProvider
+      class WinterthurProvider extends AbstractGmlProvider
     }
   }
 
@@ -98,46 +164,104 @@ package at.mafue.baumradar.dataprocessor {
       + createTable()
       + insertBatch(trees: List<TreeRecord>)
       + insertGeofences(geofences: List<GeofenceRecord>)
+      + getContentVersion(): String
+      + getInsertedCount(): long
       + close()
     }
+    class GeofenceClusterer {
+      + addTree(lat: double, lon: double, genusDe: String)
+      + buildGeofences(cityId: String): List<GeofenceRecord>
+    }
     class CatalogBuilder {
-      + {static} build(outputFile: File, providers: List<CityProvider>, baseUrl: String)
+      + {static} build(outputFile, providers, baseUrl, ...)
+      + {static} readDataVersions(catalogFile): Map<String, String>
+      + {static} readVersions(catalogFile, field): Map<String, String>
     }
     class CryptoManager {
       + loadOrGenerateKeyPair(privFile: File, pubFile: File)
       + savePublicKey(file: File)
-      + signFile(dataFile: File, signatureFile: File)
+      + signFile(dataFile: File, sigFile: File)
+    }
+    class Chunks {
+      + {static} splitIfNeeded(file: File): int
+    }
+    class Staging {
+      + Staging(outDir: File, name: String)
+      + file(name: String): File
+      + publish(baseName: String)
+      + close()
+      + {static} replaceFile(tmp: File, target: File)
+    }
+    class GeocoderCutter {
+      + {static} ensureDump(dumpFile, note)
+      + {static} boxesFor(providers): List<CityBox>
+      + {static} cut(dumpFile, cities, outDir, ...): Map<String, Result>
     }
     class Translator {
       + {static} translateGenus(german: String): String
       + {static} translateSpecies(german: String): String
       + {static} germanGenusFromLatin(botanical: String): String
     }
+    class CultivarNormalizer {
+      + {static} cleanGerman(speciesDe): String
+      + {static} canonicalScientific(speciesEn, speciesDe): String
+      + {static} identityKey(genusDe, speciesEn, speciesDe): String
+    }
+    class SpeciesAliasTable {
+      + {static} get(): SpeciesAliasTable
+      + canonicalGerman(identityKey, canonicalEn, cleanedGerman): String
+      + covers(identityKey): boolean
+    }
+    class HarmonizationReport {
+      + {static} shared(): HarmonizationReport
+      + record(rawDe, rawEn, canonEn, identityKey)
+      + writeTo(file: File)
+    }
     class UtmConverter {
       + {static} utm32NToWgs84(easting: double, northing: double): double[]
       + {static} utm33NToWgs84(easting: double, northing: double): double[]
       + {static} utmNorthToWgs84(easting: double, northing: double, zone: int): double[]
     }
+    class SwissConverter {
+      + {static} lv95ToWgs84(easting: double, northing: double): double[]
+    }
     class XlsxReader {
       + {static} read(xlsxStream: InputStream): List<String[]>
+    }
+    class Text {
+      + {static} clean(s: String): String
     }
   }
 }
 
-Main --> CityProvider : iterates (parallel via ExecutorService)
-Main --> DatabaseExporter : creates per city
-Main --> CryptoManager : loadOrGenerateKeyPair + signFile
-Main --> CatalogBuilder : builds catalog.json
+Main --> Pipeline : run (CLI)
+Main --> WebServer : starts the web UI
+WebServer --> Pipeline : run (selected cities)
+WebServer ..> PipelineListener : inner class WebListener implements it\n(live progress via SSE)
+Pipeline ..> PipelineListener : reports progress
 
-AbstractGeoJsonProvider ..> TreeRecord : creates
-AbstractCsvProvider ..> TreeRecord : creates
-AbstractXlsxProvider ..> TreeRecord : creates
+Pipeline --> CityProvider : processes in parallel\n(ExecutorService)
+Pipeline --> DatabaseExporter : creates per city
+Pipeline --> CryptoManager : loadOrGenerateKeyPair + signFile
+Pipeline --> Chunks : splits archives > 50 MB
+Pipeline --> Staging : builds in a work folder,\nswaps the finished set in
+CatalogBuilder ..> Staging : replaceFile
+Pipeline --> CatalogBuilder : builds catalog.json\n(keeps versions of cities not run)
+Pipeline --> GeocoderCutter : optional geocoder data
+Pipeline --> HarmonizationReport : writes report
+
+providers ..> TreeRecord : all four base classes create
+providers ..> GeofenceClusterer : all four base classes\ncluster the trees
+providers ..> DatabaseExporter : insertBatch + insertGeofences
+GeofenceClusterer ..> GeofenceRecord : creates
 AbstractXlsxProvider ..> XlsxReader : decodes sheet (JDK zip + StAX)
 
-AbstractGeoJsonProvider ..> UtmConverter : uses (e.g. Köln 32N, Leipzig 33N)
-AbstractCsvProvider ..> UtmConverter : uses (e.g. Frankfurt 32N)
+DatabaseExporter ..> CultivarNormalizer : normalises species on insert
+DatabaseExporter ..> SpeciesAliasTable : canonical German name
+DatabaseExporter ..> HarmonizationReport : records raw vs. canonical
 
-AbstractGeoJsonProvider ..> Translator : genus/species (incl. germanGenusFromLatin)
-AbstractCsvProvider ..> Translator : genus/species
-AbstractXlsxProvider ..> Translator : genus/species
+germany ..> UtmConverter : UTM 32N: Frankfurt, Köln, KRZN (both)\nUTM 33N: Leipzig
+WinterthurProvider ..> SwissConverter : LV95 (EPSG:2056)
+KrznGmlProvider ..> KrznProvider : reuses mapFields + plausibility check
+providers ..> Translator : every city: genus/species,\nLatin to German genus
 @enduml
