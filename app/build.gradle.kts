@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "at.mafue.baumradar.app"
+    namespace = "org.viennatools.mafue.baumradar.app"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "at.mafue.baumradar.app"
+        applicationId = "org.viennatools.mafue.baumradar.app"
         minSdk = 29
         targetSdk = 34
         // versionCode muss bei jedem Release monoton steigen, sonst lehnt der

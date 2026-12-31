@@ -9,7 +9,7 @@ The Baumradar backend is a **Java project** (`data-processor` module) that acts 
 ## Package Structure
 
 ```
-at.mafue.baumradar.dataprocessor
+org.viennatools.mafue.baumradar.dataprocessor
 ├── Main.java                    # Entry point: reads the arguments, selects the cities
 ├── Pipeline.java                # The actual workflow: process cities in parallel, build the catalog
 ├── PipelineListener.java        # Progress callbacks (console: none, web UI: live)

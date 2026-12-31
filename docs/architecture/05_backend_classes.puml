@@ -7,7 +7,7 @@ left to right direction
 hide empty members
 title Data-Processor Package Structure\n31 cities · 24 provider classes · as of December 2026
 
-package at.mafue.baumradar.dataprocessor {
+package org.viennatools.mafue.baumradar.dataprocessor {
 
   class Main {
     + {static} main(String[] args)

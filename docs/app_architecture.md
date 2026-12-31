@@ -7,7 +7,7 @@ Die Baumradar Android App ist eine native Kotlin-Anwendung auf Basis von **Jetpa
 ## Paketstruktur der App
 
 ```
-at.mafue.baumradar.app
+org.viennatools.mafue.baumradar.app
 ├── MainActivity.kt              # Einstiegspunkt, Navigation (Wizard → Main)
 ├── data/
 │   ├── AppDatabase.kt           # Room Database Definition

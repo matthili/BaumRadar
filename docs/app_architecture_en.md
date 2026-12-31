@@ -7,7 +7,7 @@ The Baumradar Android app is a native Kotlin application built on **Jetpack Comp
 ## Package Structure
 
 ```
-at.mafue.baumradar.app
+org.viennatools.mafue.baumradar.app
 ├── MainActivity.kt              # Entry point, Navigation (Wizard → Main)
 ├── data/
 │   ├── AppDatabase.kt           # Room Database Definition

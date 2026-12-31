@@ -3,7 +3,7 @@ plugins {
     id("java")
 }
 
-group = "at.mafue.baumradar"
+group = "org.viennatools.mafue.baumradar"
 version = "1.0-SNAPSHOT"
 
 java {
@@ -36,7 +36,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("at.mafue.baumradar.dataprocessor.Main")
+    mainClass.set("org.viennatools.mafue.baumradar.dataprocessor.Main")
 }
 
 tasks.withType<Test> {

@@ -41,7 +41,7 @@
         <receiver android:name=".background.GeofenceBroadcastReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="at.mafue.baumradar.ACTION_GEOFENCE_EVENT" />
+                <action android:name="org.viennatools.mafue.baumradar.ACTION_GEOFENCE_EVENT" />
             </intent-filter>
         </receiver>
 
